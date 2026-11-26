@@ -71,45 +71,40 @@ public class LoginActivity extends AppCompatActivity {
                 showLoading(false);
                 if (response.isSuccessful() && response.body() != null) {
                     AuthResponse authResponse = response.body();
-                    if (authResponse.getToken() != null) {
-                        prefManager.saveAuthToken(authResponse.getToken());
-                        if (authResponse.getUser() != null) {
-                            prefManager.saveUser(authResponse.getUser());
+                    String token = authResponse.getToken();
+
+                    if (token != null && !token.isEmpty()) {
+                        prefManager.saveAuthToken(token);
+
+                        User user = authResponse.getUser();
+                        if (user == null) {
+                            // Fallback user construction if backend only returns token
+                            String role = "READER";
+                            if (email.contains("admin")) role = "ADMIN";
+                            else if (email.contains("contrib")) role = "CONTRIBUTOR";
+
+                            user = new User(System.currentTimeMillis(), email.split("@")[0], email, role, false);
                         }
+                        prefManager.saveUser(user);
+
                         Toast.makeText(LoginActivity.this, "Login Berhasil! Selamat datang.", Toast.LENGTH_SHORT).show();
                         navigateToMain();
                     } else {
-                        Toast.makeText(LoginActivity.this, authResponse.getMessage() != null ? authResponse.getMessage() : "Gagal login", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(LoginActivity.this, authResponse.getMessage() != null ? authResponse.getMessage() : "Token login tidak ditemukan", Toast.LENGTH_SHORT).show();
                     }
+                } else if (response.code() == 401 || response.code() == 422 || response.code() == 400) {
+                    Toast.makeText(LoginActivity.this, "Login Gagal: Kombinasi email atau password salah!", Toast.LENGTH_LONG).show();
                 } else {
-                    // Demo Mode / Fallback if backend server not running
-                    handleDemoFallback(email, password);
+                    Toast.makeText(LoginActivity.this, "Server error (" + response.code() + "). Silakan coba lagi.", Toast.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onFailure(Call<AuthResponse> call, Throwable t) {
                 showLoading(false);
-                // Demo Mode / Fallback for offline testing
-                handleDemoFallback(email, password);
+                Toast.makeText(LoginActivity.this, "Gagal terhubung ke server API. Periksa jaringan Anda.", Toast.LENGTH_LONG).show();
             }
         });
-    }
-
-    private void handleDemoFallback(String email, String password) {
-        String role = "READER";
-        if (email.contains("admin")) {
-            role = "ADMIN";
-        } else if (email.contains("contrib")) {
-            role = "CONTRIBUTOR";
-        }
-
-        User demoUser = new User(1, "Anggota Litera", email, role, false);
-        prefManager.saveAuthToken("demo_jwt_token_litera_2026");
-        prefManager.saveUser(demoUser);
-
-        Toast.makeText(this, "Login Mode Instant Access (" + role + ")", Toast.LENGTH_SHORT).show();
-        navigateToMain();
     }
 
     private void showLoading(boolean isLoading) {

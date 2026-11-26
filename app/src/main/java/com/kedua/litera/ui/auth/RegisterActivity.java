@@ -12,7 +12,6 @@ import com.kedua.litera.data.remote.ApiClient;
 import com.kedua.litera.databinding.ActivityRegisterBinding;
 import com.kedua.litera.model.AuthResponse;
 import com.kedua.litera.model.RegisterRequest;
-import com.kedua.litera.model.User;
 import com.kedua.litera.ui.main.MainActivity;
 
 import retrofit2.Call;
@@ -82,26 +81,19 @@ public class RegisterActivity extends AppCompatActivity {
                     } else {
                         Toast.makeText(RegisterActivity.this, authResponse.getMessage() != null ? authResponse.getMessage() : "Gagal mendaftar", Toast.LENGTH_SHORT).show();
                     }
+                } else if (response.code() == 422 || response.code() == 400) {
+                    Toast.makeText(RegisterActivity.this, "Registrasi Gagal: Email sudah terdaftar atau input tidak valid!", Toast.LENGTH_LONG).show();
                 } else {
-                    handleDemoFallback(name, email, role);
+                    Toast.makeText(RegisterActivity.this, "Gagal mendaftar. Kode: " + response.code(), Toast.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onFailure(Call<AuthResponse> call, Throwable t) {
                 showLoading(false);
-                handleDemoFallback(name, email, role);
+                Toast.makeText(RegisterActivity.this, "Gagal terhubung ke server API. Periksa jaringan Anda.", Toast.LENGTH_LONG).show();
             }
         });
-    }
-
-    private void handleDemoFallback(String name, String email, String role) {
-        User user = new User(System.currentTimeMillis(), name, email, role, false);
-        prefManager.saveAuthToken("demo_jwt_token_litera_2026");
-        prefManager.saveUser(user);
-
-        Toast.makeText(this, "Registrasi Berhasil! (Role: " + role + ")", Toast.LENGTH_SHORT).show();
-        navigateToMain();
     }
 
     private void showLoading(boolean isLoading) {
