@@ -1,0 +1,118 @@
+package com.kedua.litera.model;
+
+import com.google.gson.annotations.SerializedName;
+
+public class Book {
+    @SerializedName("id")
+    private long id;
+
+    @SerializedName("title")
+    private String title;
+
+    @SerializedName("author")
+    private String author;
+
+    @SerializedName("category")
+    private String category;
+
+    @SerializedName("synopsis")
+    private String synopsis;
+
+    @SerializedName("cover_url")
+    private String coverUrl;
+
+    @SerializedName("file_url")
+    private String fileUrl;
+
+    @SerializedName("file_type")
+    private String fileType; // "pdf" or "epub"
+
+    @SerializedName("status")
+    private String status; // "PENDING", "APPROVED", "REJECTED"
+
+    @SerializedName("rejection_reason")
+    private String rejectionReason;
+
+    @SerializedName("uploader_id")
+    private long uploaderId;
+
+    @SerializedName("uploader_name")
+    private String uploaderName;
+
+    @SerializedName("rating_average")
+    private float ratingAverage;
+
+    @SerializedName("review_count")
+    private int reviewCount;
+
+    // Local / Offline Tracker State
+    private String localFilePath;
+    private String readingStatus; // "READING", "FINISHED", "ON_HOLD"
+    private int lastPageRead;
+    private int totalPages = 100; // Default or calculated
+    private boolean isDownloaded;
+
+    public Book() {}
+
+    public long getId() { return id; }
+    public void setId(long id) { this.id = id; }
+
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+
+    public String getAuthor() { return author; }
+    public void setAuthor(String author) { this.author = author; }
+
+    public String getCategory() { return category; }
+    public void setCategory(String category) { this.category = category; }
+
+    public String getSynopsis() { return synopsis; }
+    public void setSynopsis(String synopsis) { this.synopsis = synopsis; }
+
+    public String getCoverUrl() { return coverUrl; }
+    public void setCoverUrl(String coverUrl) { this.coverUrl = coverUrl; }
+
+    public String getFileUrl() { return fileUrl; }
+    public void setFileUrl(String fileUrl) { this.fileUrl = fileUrl; }
+
+    public String getFileType() { return fileType; }
+    public void setFileType(String fileType) { this.fileType = fileType; }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+
+    public String getRejectionReason() { return rejectionReason; }
+    public void setRejectionReason(String rejectionReason) { this.rejectionReason = rejectionReason; }
+
+    public long getUploaderId() { return uploaderId; }
+    public void setUploaderId(long uploaderId) { this.uploaderId = uploaderId; }
+
+    public String getUploaderName() { return uploaderName; }
+    public void setUploaderName(String uploaderName) { this.uploaderName = uploaderName; }
+
+    public float getRatingAverage() { return ratingAverage; }
+    public void setRatingAverage(float ratingAverage) { this.ratingAverage = ratingAverage; }
+
+    public int getReviewCount() { return reviewCount; }
+    public void setReviewCount(int reviewCount) { this.reviewCount = reviewCount; }
+
+    public String getLocalFilePath() { return localFilePath; }
+    public void setLocalFilePath(String localFilePath) { this.localFilePath = localFilePath; }
+
+    public String getReadingStatus() { return readingStatus; }
+    public void setReadingStatus(String readingStatus) { this.readingStatus = readingStatus; }
+
+    public int getLastPageRead() { return lastPageRead; }
+    public void setLastPageRead(int lastPageRead) { this.lastPageRead = lastPageRead; }
+
+    public int getTotalPages() { return totalPages; }
+    public void setTotalPages(int totalPages) { this.totalPages = totalPages; }
+
+    public boolean isDownloaded() { return isDownloaded; }
+    public void setDownloaded(boolean downloaded) { isDownloaded = downloaded; }
+
+    public int getProgressPercentage() {
+        if (totalPages <= 0) return 0;
+        return Math.min(100, (int) (((float) lastPageRead / totalPages) * 100));
+    }
+}

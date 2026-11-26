@@ -1,0 +1,91 @@
+<resources>
+    <string name="app_name">Litera</string>
+
+    <!-- Auth -->
+    <string name="login_title">Selamat Datang di Litera</string>
+    <string name="login_subtitle">Komunitas Pembaca &amp; E-Book Instant Access</string>
+    <string name="email_or_username">Email atau Username</string>
+    <string name="password">Kata Sandi</string>
+    <string name="login">Masuk</string>
+    <string name="register_prompt">Belum punya akun? Daftar</string>
+    <string name="register_title">Pendaftaran Anggota Litera</string>
+    <string name="full_name">Nama Lengkap</string>
+    <string name="email">Email</string>
+    <string name="role">Peran Akun</string>
+    <string name="role_reader">Pembaca (User)</string>
+    <string name="role_contributor">Kontributor Buku</string>
+    <string name="register">Daftar Sekarang</string>
+    <string name="already_have_account">Sudah punya akun? Masuk</string>
+
+    <!-- Main Navigation -->
+    <string name="nav_home">Katalog</string>
+    <string name="nav_library">Rak Buku</string>
+    <string name="nav_voting">Voting Admin</string>
+    <string name="nav_uploads">Unggahan Saya</string>
+    <string name="nav_admin">Moderasi</string>
+
+    <!-- Home & Catalog -->
+    <string name="search_hint">Cari judul, penulis, atau kategori…</string>
+    <string name="category_all">Semua</string>
+    <string name="category_fiction">Fiksi</string>
+    <string name="category_nonfiction">Non-Fiksi</string>
+    <string name="category_science">Sains</string>
+    <string name="category_technology">Teknologi</string>
+    <string name="category_history">Sejarah</string>
+    <string name="instant_read">Baca Langsung</string>
+    <string name="download_offline">Unduh Offline</string>
+    <string name="offline_available">Tersedia Offline</string>
+    <string name="downloading">Mengunduh file e-book…</string>
+    <string name="download_success">Buku berhasil diunduh ke ruang penyimpanan lokal!</string>
+
+    <!-- Library & Tracker -->
+    <string name="shelf_reading">Sedang Dibaca</string>
+    <string name="shelf_finished">Selesai</string>
+    <string name="shelf_on_hold">Belum Selesai</string>
+    <string name="progress_format">Halaman %1$d dari %2$d (%3$d%%)</string>
+    <string name="resume_reading">Lanjutkan Baca</string>
+
+    <!-- Reader -->
+    <string name="reader_title">Mode Pembaca E-Book</string>
+    <string name="prev_page">Sebelumnya</string>
+    <string name="next_page">Selanjutnya</string>
+    <string name="page_indicator">Halaman %1$d / %2$d</string>
+
+    <!-- Book Detail & Review -->
+    <string name="synopsis">Sinopsis</string>
+    <string name="reviews_and_ratings">Ulasan &amp; Rating Komunitas</string>
+    <string name="write_review">Tulis Ulasan</string>
+    <string name="your_rating">Rating Anda</string>
+    <string name="review_comment_hint">Bagikan pendapat Anda tentang e-book ini…</string>
+
+    <!-- Voting -->
+    <string name="voting_title">Pemilihan Kandidat Admin Baru</string>
+    <string name="deadline_format">Batas waktu: %s</string>
+    <string name="submit_vote">Kirim Suara Saya</string>
+    <string name="vote_recap">Rekapitulasi Suara</string>
+    <string name="voted_status">Status: Suara Anda sudah tercatat</string>
+
+    <!-- Upload Book -->
+    <string name="upload_book_title">Unggah E-Book Baru</string>
+    <string name="book_title">Judul Buku</string>
+    <string name="author">Penulis</string>
+    <string name="category">Kategori</string>
+    <string name="select_file">Pilih File (.pdf / .epub)</string>
+    <string name="select_cover">Pilih Gambar Cover</string>
+    <string name="submit_upload">Kirim untuk Moderasi</string>
+    <string name="status_pending">Pending (Menunggu Moderasi)</string>
+    <string name="status_approved">Approved (Disetujui)</string>
+    <string name="status_rejected">Rejected (Ditolak)</string>
+    <string name="rejection_reason">Alasan Penolakan: %s</string>
+
+    <!-- Admin Dashboard -->
+    <string name="admin_title">Panel Moderasi &amp; Admin</string>
+    <string name="approve">Setujui (Approve)</string>
+    <string name="reject">Tolak (Reject)</string>
+    <string name="reject_reason_hint">Alasan penolakan…</string>
+    <string name="create_voting_session">Buat Sesi Voting Admin</string>
+    <string name="member_management">Manajemen Anggota Komunitas</string>
+    <string name="suspend_user">Tangguhkan (Ban) Akun</string>
+    <string name="unsuspend_user">Buka Tangguhan</string>
+    <string name="delete_review">Hapus Ulasan</string>
+</resources>
