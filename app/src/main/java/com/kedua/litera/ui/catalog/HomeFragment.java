@@ -98,7 +98,7 @@ public class HomeFragment extends Fragment implements BookAdapter.OnBookActionLi
     private void loadBooksData() {
         binding.progressBar.setVisibility(View.VISIBLE);
 
-        ApiClient.getApiService(requireContext()).getBooks("APPROVED", null, null).enqueue(new Callback<ApiResponse<List<Book>>>() {
+        ApiClient.getApiService(requireContext()).getBooks(null, null).enqueue(new Callback<ApiResponse<List<Book>>>() {
             @Override
             public void onResponse(Call<ApiResponse<List<Book>>> call, Response<ApiResponse<List<Book>>> response) {
                 if (binding == null) return;

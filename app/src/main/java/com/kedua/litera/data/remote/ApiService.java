@@ -13,6 +13,7 @@ import java.util.List;
 
 import okhttp3.MultipartBody;
 import okhttp3.RequestBody;
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.DELETE;
@@ -21,54 +22,40 @@ import retrofit2.http.FormUrlEncoded;
 import retrofit2.http.GET;
 import retrofit2.http.Multipart;
 import retrofit2.http.POST;
+import retrofit2.http.PUT;
 import retrofit2.http.Part;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 
 public interface ApiService {
 
-    // Auth Endpoints
+    // 1. Auth (AuthController)
     @POST("auth/login")
     Call<AuthResponse> login(@Body LoginRequest request);
 
     @POST("auth/register")
     Call<AuthResponse> register(@Body RegisterRequest request);
 
-    // Catalog & Book Endpoints
+    @POST("auth/logout")
+    Call<ApiResponse<Void>> logout();
+
+    @GET("auth/me")
+    Call<ApiResponse<User>> getCurrentUserProfile();
+
+    // 2. Books & Catalog (BookController)
     @GET("books")
     Call<ApiResponse<List<Book>>> getBooks(
-            @Query("status") String status,
-            @Query("category") String category,
-            @Query("search") String search
+            @Query("search") String search,
+            @Query("category") String category
     );
-
-    @GET("books/my-uploads")
-    Call<ApiResponse<List<Book>>> getMyUploads();
 
     @GET("books/{id}")
     Call<ApiResponse<Book>> getBookDetail(@Path("id") long id);
 
-    @Multipart
-    @POST("books/upload")
-    Call<ApiResponse<Book>> uploadBook(
-            @Part("title") RequestBody title,
-            @Part("author") RequestBody author,
-            @Part("category") RequestBody category,
-            @Part("synopsis") RequestBody synopsis,
-            @Part MultipartBody.Part bookFile,
-            @Part MultipartBody.Part coverImage
-    );
+    @GET("books/{id}/download")
+    Call<ResponseBody> downloadBookFile(@Path("id") long id);
 
-    // Admin Moderation
-    @FormUrlEncoded
-    @POST("books/{id}/moderation")
-    Call<ApiResponse<Book>> updateBookStatus(
-            @Path("id") long id,
-            @Field("status") String status,
-            @Field("rejection_reason") String rejectionReason
-    );
-
-    // Reviews & Social
+    // 3. Reviews (ReviewController)
     @GET("books/{id}/reviews")
     Call<ApiResponse<List<Review>>> getBookReviews(@Path("id") long id);
 
@@ -80,10 +67,66 @@ public interface ApiService {
             @Field("comment") String comment
     );
 
-    @DELETE("reviews/{id}")
+    // 4. Reading Tracker / Progress (ReadingTrackerController)
+    @FormUrlEncoded
+    @POST("progress")
+    Call<ApiResponse<Void>> syncReadingProgress(
+            @Field("book_id") long bookId,
+            @Field("last_page") int lastPageRead,
+            @Field("percentage") int percentage,
+            @Field("status") String readingStatus
+    );
+
+    // 5. Contributor (ContributorController)
+    @GET("contributor/books")
+    Call<ApiResponse<List<Book>>> getMyUploads();
+
+    @Multipart
+    @POST("contributor/books")
+    Call<ApiResponse<Book>> uploadBook(
+            @Part("title") RequestBody title,
+            @Part("author") RequestBody author,
+            @Part("category") RequestBody category,
+            @Part("synopsis") RequestBody synopsis,
+            @Part MultipartBody.Part bookFile,
+            @Part MultipartBody.Part coverImage
+    );
+
+    // 6. Admin (AdminController)
+    @GET("admin/books/pending")
+    Call<ApiResponse<List<Book>>> getPendingModerationBooks();
+
+    @FormUrlEncoded
+    @PUT("admin/books/{id}/moderate")
+    Call<ApiResponse<Book>> updateBookStatus(
+            @Path("id") long id,
+            @Field("status") String status,
+            @Field("rejection_note") String rejectionNote
+    );
+
+    @DELETE("admin/reviews/{id}")
     Call<ApiResponse<Void>> deleteReview(@Path("id") long id);
 
-    // Voting & Community
+    @GET("admin/users")
+    Call<ApiResponse<List<User>>> getMembers();
+
+    @FormUrlEncoded
+    @PUT("admin/users/{id}/ban")
+    Call<ApiResponse<User>> toggleUserSuspend(
+            @Path("id") long id,
+            @Field("is_suspended") boolean isSuspended
+    );
+
+    @FormUrlEncoded
+    @POST("admin/voting-sessions")
+    Call<ApiResponse<VotingSession>> createVotingSession(
+            @Field("title") String title,
+            @Field("description") String description,
+            @Field("candidate_name") String candidateName,
+            @Field("deadline") String deadline
+    );
+
+    // 7. Community Voting (User Level)
     @GET("voting-sessions")
     Call<ApiResponse<List<VotingSession>>> getVotingSessions();
 
@@ -92,34 +135,5 @@ public interface ApiService {
     Call<ApiResponse<VotingSession>> submitVote(
             @Path("id") long id,
             @Field("vote") String vote
-    );
-
-    @FormUrlEncoded
-    @POST("voting-sessions")
-    Call<ApiResponse<VotingSession>> createVotingSession(
-            @Field("title") String title,
-            @Field("description") String description,
-            @Field("candidate_name") String candidateName,
-            @Field("deadline") String deadline
-    );
-
-    // Admin Member Management
-    @GET("users/members")
-    Call<ApiResponse<List<User>>> getMembers();
-
-    @FormUrlEncoded
-    @POST("users/{id}/suspend")
-    Call<ApiResponse<User>> toggleUserSuspend(
-            @Path("id") long id,
-            @Field("is_suspended") boolean isSuspended
-    );
-
-    // Sync Reading Progress
-    @FormUrlEncoded
-    @POST("reading-tracker/sync")
-    Call<ApiResponse<Void>> syncReadingProgress(
-            @Field("book_id") long bookId,
-            @Field("last_page_read") int lastPageRead,
-            @Field("reading_status") String readingStatus
     );
 }

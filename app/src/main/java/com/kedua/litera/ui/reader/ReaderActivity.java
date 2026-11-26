@@ -118,8 +118,10 @@ public class ReaderActivity extends AppCompatActivity {
                     bookId, currentPage, status, System.currentTimeMillis());
         });
 
+        int percentage = totalPages > 0 ? Math.min(100, (int) (((float) currentPage / totalPages) * 100)) : 0;
+
         // Sync to remote API background
-        ApiClient.getApiService(this).syncReadingProgress(bookId, currentPage, status)
+        ApiClient.getApiService(this).syncReadingProgress(bookId, currentPage, percentage, status)
                 .enqueue(new Callback<ApiResponse<Void>>() {
                     @Override
                     public void onResponse(Call<ApiResponse<Void>> call, Response<ApiResponse<Void>> response) {}

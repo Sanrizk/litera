@@ -90,7 +90,7 @@ public class AdminDashboardFragment extends Fragment implements
     private void loadModerationQueue() {
         binding.progressBar.setVisibility(View.VISIBLE);
 
-        ApiClient.getApiService(requireContext()).getBooks("PENDING", null, null).enqueue(new Callback<ApiResponse<List<Book>>>() {
+        ApiClient.getApiService(requireContext()).getPendingModerationBooks().enqueue(new Callback<ApiResponse<List<Book>>>() {
             @Override
             public void onResponse(Call<ApiResponse<List<Book>>> call, Response<ApiResponse<List<Book>>> response) {
                 if (binding == null) return;
