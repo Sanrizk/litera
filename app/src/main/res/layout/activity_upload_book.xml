@@ -15,7 +15,9 @@
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
+            android:layout_height="wrap_content"
+            android:minHeight="?attr/actionBarSize"
+            android:paddingTop="28dp"
             android:background="@color/brand_red"
             app:navigationIcon="@android:drawable/ic_menu_revert"
             app:navigationIconTint="@color/white"
@@ -40,6 +42,7 @@
                     android:id="@+id/etTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:hint="Pemrograman Java Modern"
                     android:inputType="textCapWords"
                     android:textColor="@color/text_primary"
                     android:textColorHint="@color/text_secondary" />
@@ -58,6 +61,7 @@
                     android:id="@+id/etAuthor"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:hint="Dr. Hendra Wijaya"
                     android:inputType="textPersonName"
                     android:textColor="@color/text_primary"
                     android:textColorHint="@color/text_secondary" />
@@ -76,6 +80,7 @@
                     android:id="@+id/etCategory"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:hint="Teknologi"
                     android:inputType="text"
                     android:textColor="@color/text_primary"
                     android:textColorHint="@color/text_secondary" />
@@ -95,6 +100,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="100dp"
                     android:gravity="top"
+                    android:hint="Ringkasan atau gambaran umum mengenai e-book ini..."
                     android:inputType="textMultiLine"
                     android:textColor="@color/text_primary"
                     android:textColorHint="@color/text_secondary" />

@@ -28,6 +28,7 @@
             android:id="@+id/etTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:hint="Pemilihan Admin Komunitas 2026"
             android:inputType="textCapWords"
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_secondary" />
@@ -46,6 +47,7 @@
             android:id="@+id/etCandidateName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:hint="Ahmad Dahlan"
             android:inputType="textPersonName"
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_secondary" />
@@ -65,6 +67,7 @@
             android:layout_width="match_parent"
             android:layout_height="80dp"
             android:gravity="top"
+            android:hint="Pencalonan admin untuk mempercepat proses moderasi e-book..."
             android:inputType="textMultiLine"
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_secondary" />
@@ -75,7 +78,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:hint="Batas Waktu / Deadline (Contoh: 30 Nov 2026)"
+        android:hint="Batas Waktu / Deadline"
         app:hintTextColor="@color/brand_red"
         app:boxStrokeColor="@color/brand_red">
 
@@ -83,6 +86,7 @@
             android:id="@+id/etDeadline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:hint="30 November 2026"
             android:inputType="text"
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_secondary" />

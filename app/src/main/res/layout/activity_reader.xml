@@ -11,7 +11,9 @@
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
+        android:layout_height="wrap_content"
+        android:minHeight="?attr/actionBarSize"
+        android:paddingTop="28dp"
         android:background="@color/brand_red"
         app:navigationIcon="@android:drawable/ic_menu_revert"
         app:navigationIconTint="@color/white"
