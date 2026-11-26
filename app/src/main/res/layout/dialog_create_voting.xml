@@ -21,13 +21,16 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:hint="Judul Sesi Voting"
+        app:hintTextColor="@color/brand_red"
         app:boxStrokeColor="@color/brand_red">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="textCapWords" />
+            android:inputType="textCapWords"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
@@ -36,13 +39,16 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:hint="Nama Kandidat Admin"
+        app:hintTextColor="@color/brand_red"
         app:boxStrokeColor="@color/brand_red">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etCandidateName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="textPersonName" />
+            android:inputType="textPersonName"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
@@ -51,6 +57,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:hint="Deskripsi &amp; Alasan Pencalonan"
+        app:hintTextColor="@color/brand_red"
         app:boxStrokeColor="@color/brand_red">
 
         <com.google.android.material.textfield.TextInputEditText
@@ -58,7 +65,9 @@
             android:layout_width="match_parent"
             android:layout_height="80dp"
             android:gravity="top"
-            android:inputType="textMultiLine" />
+            android:inputType="textMultiLine"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
@@ -67,13 +76,16 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:hint="Batas Waktu / Deadline (Contoh: 30 Nov 2026)"
+        app:hintTextColor="@color/brand_red"
         app:boxStrokeColor="@color/brand_red">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etDeadline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="text" />
+            android:inputType="text"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.button.MaterialButton

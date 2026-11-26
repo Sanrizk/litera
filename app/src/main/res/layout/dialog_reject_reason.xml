@@ -21,6 +21,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:hint="@string/reject_reason_hint"
+        app:hintTextColor="@color/brand_red"
         app:boxStrokeColor="@color/brand_red">
 
         <com.google.android.material.textfield.TextInputEditText
@@ -28,7 +29,9 @@
             android:layout_width="match_parent"
             android:layout_height="90dp"
             android:gravity="top"
-            android:inputType="textMultiLine" />
+            android:inputType="textMultiLine"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.button.MaterialButton
