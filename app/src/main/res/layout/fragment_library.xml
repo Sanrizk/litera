@@ -13,7 +13,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="12dp"
-        app:singleSelection="true">
+        app:singleSelection="true"
+        app:selectionRequired="true">
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipReading"
@@ -22,22 +23,29 @@
             android:layout_height="wrap_content"
             android:checked="true"
             android:text="@string/shelf_reading"
-            app:chipBackgroundColor="@color/brand_red_light"
-            app:chipStrokeColor="@color/brand_red" />
+            android:textColor="@color/chip_text_selector"
+            app:chipBackgroundColor="@color/chip_background_selector"
+            app:chipStrokeColor="@color/chip_stroke_selector" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipFinished"
             style="@style/Widget.MaterialComponents.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/shelf_finished" />
+            android:text="@string/shelf_finished"
+            android:textColor="@color/chip_text_selector"
+            app:chipBackgroundColor="@color/chip_background_selector"
+            app:chipStrokeColor="@color/chip_stroke_selector" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipOnHold"
             style="@style/Widget.MaterialComponents.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/shelf_on_hold" />
+            android:text="@string/shelf_on_hold"
+            android:textColor="@color/chip_text_selector"
+            app:chipBackgroundColor="@color/chip_background_selector"
+            app:chipStrokeColor="@color/chip_stroke_selector" />
 
     </com.google.android.material.chip.ChipGroup>
 

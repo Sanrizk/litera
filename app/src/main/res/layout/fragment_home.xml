@@ -57,7 +57,8 @@
             android:id="@+id/chipGroupCategory"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:singleSelection="true">
+            app:singleSelection="true"
+            app:selectionRequired="true">
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipAll"
@@ -66,43 +67,59 @@
                 android:layout_height="wrap_content"
                 android:checked="true"
                 android:text="@string/category_all"
-                app:chipBackgroundColor="@color/brand_red_light"
-                app:chipStrokeColor="@color/brand_red" />
+                android:textColor="@color/chip_text_selector"
+                app:chipBackgroundColor="@color/chip_background_selector"
+                app:chipStrokeColor="@color/chip_stroke_selector" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipFiction"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/category_fiction" />
+                android:text="@string/category_fiction"
+                android:textColor="@color/chip_text_selector"
+                app:chipBackgroundColor="@color/chip_background_selector"
+                app:chipStrokeColor="@color/chip_stroke_selector" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipNonFiction"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/category_nonfiction" />
+                android:text="@string/category_nonfiction"
+                android:textColor="@color/chip_text_selector"
+                app:chipBackgroundColor="@color/chip_background_selector"
+                app:chipStrokeColor="@color/chip_stroke_selector" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipScience"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/category_science" />
+                android:text="@string/category_science"
+                android:textColor="@color/chip_text_selector"
+                app:chipBackgroundColor="@color/chip_background_selector"
+                app:chipStrokeColor="@color/chip_stroke_selector" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipTech"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/category_technology" />
+                android:text="@string/category_technology"
+                android:textColor="@color/chip_text_selector"
+                app:chipBackgroundColor="@color/chip_background_selector"
+                app:chipStrokeColor="@color/chip_stroke_selector" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipHistory"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/category_history" />
+                android:text="@string/category_history"
+                android:textColor="@color/chip_text_selector"
+                app:chipBackgroundColor="@color/chip_background_selector"
+                app:chipStrokeColor="@color/chip_stroke_selector" />
 
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
