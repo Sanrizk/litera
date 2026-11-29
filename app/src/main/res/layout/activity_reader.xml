@@ -15,7 +15,7 @@
         android:minHeight="?attr/actionBarSize"
         android:paddingTop="28dp"
         android:background="@color/brand_red"
-        app:navigationIcon="@android:drawable/ic_menu_revert"
+        app:navigationIcon="@drawable/ic_arrow_back"
         app:navigationIconTint="@color/white"
         app:title="@string/reader_title"
         app:titleTextColor="@color/white" />
