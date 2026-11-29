@@ -62,6 +62,11 @@ public class LoginActivity extends AppCompatActivity {
             binding.tilPassword.setError(null);
         }
 
+        if (!com.kedua.litera.util.NetworkUtils.isInternetAvailable(this)) {
+            com.kedua.litera.util.NetworkDialogHelper.showNoInternetDialog(this, null);
+            return;
+        }
+
         showLoading(true);
 
         LoginRequest loginRequest = new LoginRequest(email, password);

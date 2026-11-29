@@ -16,6 +16,8 @@ import com.kedua.litera.ui.catalog.HomeFragment;
 import com.kedua.litera.ui.contributor.MyUploadsFragment;
 import com.kedua.litera.ui.library.LibraryFragment;
 import com.kedua.litera.ui.voting.VotingFragment;
+import com.kedua.litera.util.NetworkDialogHelper;
+import com.kedua.litera.util.NetworkUtils;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -44,6 +46,19 @@ public class MainActivity extends AppCompatActivity {
         if (savedInstanceState == null) {
             loadFragment(new HomeFragment());
         }
+
+        checkInternetOnStartup();
+    }
+
+    private void checkInternetOnStartup() {
+        if (!NetworkUtils.isInternetAvailable(this)) {
+            NetworkDialogHelper.showNoInternetDialog(this, this::switchToLibraryTab);
+        }
+    }
+
+    public void switchToLibraryTab() {
+        binding.bottomNavigation.setSelectedItemId(R.id.menu_library);
+        loadFragment(new LibraryFragment());
     }
 
     private void setupRoleBasedNavigation() {
@@ -57,6 +72,13 @@ public class MainActivity extends AppCompatActivity {
 
         binding.bottomNavigation.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
+
+            // Check internet when selecting online-dependent tabs
+            if ((itemId == R.id.menu_home || itemId == R.id.menu_voting || itemId == R.id.menu_uploads || itemId == R.id.menu_admin)
+                    && !NetworkUtils.isInternetAvailable(this)) {
+                NetworkDialogHelper.showNoInternetDialog(this, this::switchToLibraryTab);
+            }
+
             if (itemId == R.id.menu_home) {
                 loadFragment(new HomeFragment());
                 return true;

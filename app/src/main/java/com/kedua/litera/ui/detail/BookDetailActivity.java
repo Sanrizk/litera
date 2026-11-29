@@ -192,6 +192,11 @@ public class BookDetailActivity extends AppCompatActivity implements ReviewAdapt
     }
 
     private void submitReviewToApi(float rating, String comment) {
+        if (!com.kedua.litera.util.NetworkUtils.isInternetAvailable(this)) {
+            com.kedua.litera.util.NetworkDialogHelper.showNoInternetDialog(this, null);
+            return;
+        }
+
         ApiClient.getApiService(this).addReview(bookId, rating, comment).enqueue(new Callback<ApiResponse<Review>>() {
             @Override
             public void onResponse(Call<ApiResponse<Review>> call, Response<ApiResponse<Review>> response) {

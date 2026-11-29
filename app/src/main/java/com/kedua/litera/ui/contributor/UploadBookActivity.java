@@ -67,6 +67,11 @@ public class UploadBookActivity extends AppCompatActivity {
             return;
         }
 
+        if (!com.kedua.litera.util.NetworkUtils.isInternetAvailable(this)) {
+            com.kedua.litera.util.NetworkDialogHelper.showNoInternetDialog(this, null);
+            return;
+        }
+
         showLoading(true);
 
         // Upload to server

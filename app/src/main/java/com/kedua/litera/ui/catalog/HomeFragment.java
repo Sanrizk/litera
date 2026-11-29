@@ -23,7 +23,10 @@ import com.kedua.litera.databinding.FragmentHomeBinding;
 import com.kedua.litera.model.ApiResponse;
 import com.kedua.litera.model.Book;
 import com.kedua.litera.ui.detail.BookDetailActivity;
+import com.kedua.litera.ui.main.MainActivity;
 import com.kedua.litera.ui.reader.ReaderActivity;
+import com.kedua.litera.util.NetworkDialogHelper;
+import com.kedua.litera.util.NetworkUtils;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
@@ -96,6 +99,11 @@ public class HomeFragment extends Fragment implements BookAdapter.OnBookActionLi
     }
 
     private void loadBooksData() {
+        if (!NetworkUtils.isInternetAvailable(requireContext())) {
+            loadFromRoomCache();
+            return;
+        }
+
         binding.progressBar.setVisibility(View.VISIBLE);
 
         ApiClient.getApiService(requireContext()).getBooks(null, null).enqueue(new Callback<ApiResponse<List<Book>>>() {
