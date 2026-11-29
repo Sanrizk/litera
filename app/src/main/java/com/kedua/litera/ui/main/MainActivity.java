@@ -101,9 +101,8 @@ public class MainActivity extends AppCompatActivity {
 
     private void setupToolbar() {
         binding.toolbar.setOnMenuItemClickListener(item -> {
-            if (item.getItemId() == R.id.menu_logout) {
-                prefManager.clearSession();
-                navigateToLogin();
+            if (item.getItemId() == R.id.menu_profile) {
+                startActivity(new Intent(this, com.kedua.litera.ui.profile.ProfileActivity.class));
                 return true;
             }
             return false;

@@ -51,6 +51,11 @@
             android:name=".ui.contributor.UploadBookActivity"
             android:exported="false" />
 
+        <!-- Profile Management Activity -->
+        <activity
+            android:name=".ui.profile.ProfileActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
