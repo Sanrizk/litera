@@ -16,12 +16,7 @@
         android:title="@string/nav_voting" />
 
     <item
-        android:id="@+id/menu_uploads"
-        android:icon="@android:drawable/ic_menu_upload"
-        android:title="@string/nav_uploads" />
-
-    <item
-        android:id="@+id/menu_admin"
+        android:id="@+id/menu_admin_manage"
         android:icon="@android:drawable/ic_menu_manage"
-        android:title="@string/nav_admin" />
+        android:title="@string/nav_admin_manage" />
 </menu>

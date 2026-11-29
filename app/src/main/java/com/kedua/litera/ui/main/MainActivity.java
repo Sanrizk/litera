@@ -10,10 +10,9 @@ import com.kedua.litera.R;
 import com.kedua.litera.data.local.EncryptedSharedPrefManager;
 import com.kedua.litera.databinding.ActivityMainBinding;
 import com.kedua.litera.model.User;
-import com.kedua.litera.ui.admin.AdminDashboardFragment;
+import com.kedua.litera.ui.admin.AdminManageFragment;
 import com.kedua.litera.ui.auth.LoginActivity;
 import com.kedua.litera.ui.catalog.HomeFragment;
-import com.kedua.litera.ui.contributor.MyUploadsFragment;
 import com.kedua.litera.ui.library.LibraryFragment;
 import com.kedua.litera.ui.voting.VotingFragment;
 import com.kedua.litera.util.NetworkDialogHelper;
@@ -22,7 +21,6 @@ import com.kedua.litera.util.NetworkUtils;
 public class MainActivity extends AppCompatActivity {
 
     private ActivityMainBinding binding;
-    private EncryptedSharedPrefManager prefManager;
     private User currentUser;
 
     @Override
@@ -31,7 +29,7 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        prefManager = EncryptedSharedPrefManager.getInstance(this);
+        EncryptedSharedPrefManager prefManager = EncryptedSharedPrefManager.getInstance(this);
         currentUser = prefManager.getUser();
 
         if (currentUser == null) {
@@ -62,19 +60,23 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupRoleBasedNavigation() {
-        // Adjust menu items visible depending on role
-        if (!currentUser.isAdmin()) {
-            binding.bottomNavigation.getMenu().findItem(R.id.menu_admin).setVisible(false);
-        }
-        if (!currentUser.isContributor()) {
-            binding.bottomNavigation.getMenu().findItem(R.id.menu_uploads).setVisible(false);
+        boolean isContributorOrAdmin = currentUser != null && (currentUser.isContributor() || currentUser.isAdmin());
+
+        if (isContributorOrAdmin) {
+            // Contributor and Admin roles get the consolidated "Adm Manage" tab
+            binding.bottomNavigation.getMenu().findItem(R.id.menu_voting).setVisible(false);
+            binding.bottomNavigation.getMenu().findItem(R.id.menu_admin_manage).setVisible(true);
+        } else {
+            // Regular readers get Katalog, Rak Buku, and Voting
+            binding.bottomNavigation.getMenu().findItem(R.id.menu_voting).setVisible(true);
+            binding.bottomNavigation.getMenu().findItem(R.id.menu_admin_manage).setVisible(false);
         }
 
         binding.bottomNavigation.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
 
             // Check internet when selecting online-dependent tabs
-            if ((itemId == R.id.menu_home || itemId == R.id.menu_voting || itemId == R.id.menu_uploads || itemId == R.id.menu_admin)
+            if ((itemId == R.id.menu_home || itemId == R.id.menu_voting || itemId == R.id.menu_admin_manage)
                     && !NetworkUtils.isInternetAvailable(this)) {
                 NetworkDialogHelper.showNoInternetDialog(this, this::switchToLibraryTab);
             }
@@ -88,11 +90,8 @@ public class MainActivity extends AppCompatActivity {
             } else if (itemId == R.id.menu_voting) {
                 loadFragment(new VotingFragment());
                 return true;
-            } else if (itemId == R.id.menu_uploads) {
-                loadFragment(new MyUploadsFragment());
-                return true;
-            } else if (itemId == R.id.menu_admin) {
-                loadFragment(new AdminDashboardFragment());
+            } else if (itemId == R.id.menu_admin_manage) {
+                loadFragment(new AdminManageFragment());
                 return true;
             }
             return false;

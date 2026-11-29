@@ -23,6 +23,7 @@
     <string name="nav_voting">Voting Admin</string>
     <string name="nav_uploads">Unggahan Saya</string>
     <string name="nav_admin">Moderasi</string>
+    <string name="nav_admin_manage">Adm Manage</string>
 
     <!-- Home & Catalog -->
     <string name="search_hint">Cari judul, penulis, atau kategori…</string>

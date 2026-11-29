@@ -44,6 +44,18 @@ public class AdminDashboardFragment extends Fragment implements
     private final List<User> memberList = new ArrayList<>();
     private boolean isModerationTab = true;
 
+    public static AdminDashboardFragment newInstance(boolean isModerationTab) {
+        AdminDashboardFragment fragment = new AdminDashboardFragment();
+        Bundle args = new Bundle();
+        args.putBoolean("ARG_IS_MODERATION", isModerationTab);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    public void showCreateVotingDialogExternal() {
+        showCreateVotingDialog();
+    }
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -55,12 +67,23 @@ public class AdminDashboardFragment extends Fragment implements
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        if (getArguments() != null) {
+            isModerationTab = getArguments().getBoolean("ARG_IS_MODERATION", true);
+        }
+
         setupAdapters();
         setupTabs();
 
         binding.btnCreateVoting.setOnClickListener(v -> showCreateVotingDialog());
 
-        loadModerationQueue();
+        if (isModerationTab) {
+            binding.chipModeration.setChecked(true);
+            loadModerationQueue();
+        } else {
+            binding.chipMembers.setChecked(true);
+            binding.rvAdmin.setAdapter(memberAdapter);
+            loadMembers();
+        }
     }
 
     private void setupAdapters() {
