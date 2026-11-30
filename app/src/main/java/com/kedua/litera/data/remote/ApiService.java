@@ -4,6 +4,7 @@ import com.kedua.litera.model.ApiResponse;
 import com.kedua.litera.model.AuthResponse;
 import com.kedua.litera.model.Book;
 import com.kedua.litera.model.LoginRequest;
+import com.kedua.litera.model.PaginatedData;
 import com.kedua.litera.model.RegisterRequest;
 import com.kedua.litera.model.Review;
 import com.kedua.litera.model.User;
@@ -44,7 +45,7 @@ public interface ApiService {
 
     // 2. Books & Catalog (BookController)
     @GET("books")
-    Call<ApiResponse<List<Book>>> getBooks(
+    Call<ApiResponse<PaginatedData<Book>>> getBooks(
             @Query("search") String search,
             @Query("category") String category
     );
@@ -79,7 +80,7 @@ public interface ApiService {
 
     // 5. Contributor (ContributorController)
     @GET("contributor/books")
-    Call<ApiResponse<List<Book>>> getMyUploads();
+    Call<ApiResponse<PaginatedData<Book>>> getMyUploads();
 
     @Multipart
     @POST("contributor/books")
@@ -94,7 +95,7 @@ public interface ApiService {
 
     // 6. Admin (AdminController)
     @GET("admin/books/pending")
-    Call<ApiResponse<List<Book>>> getPendingModerationBooks();
+    Call<ApiResponse<PaginatedData<Book>>> getPendingModerationBooks();
 
     @FormUrlEncoded
     @PUT("admin/books/{id}/moderate")
@@ -104,11 +105,11 @@ public interface ApiService {
             @Field("rejection_note") String rejectionNote
     );
 
-    @DELETE("admin/reviews/{id}")
-    Call<ApiResponse<Void>> deleteReview(@Path("id") long id);
-
     @GET("admin/users")
     Call<ApiResponse<List<User>>> getMembers();
+
+    @DELETE("admin/reviews/{id}")
+    Call<ApiResponse<Void>> deleteReview(@Path("id") long id);
 
     @FormUrlEncoded
     @PUT("admin/users/{id}/ban")

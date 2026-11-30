@@ -16,6 +16,7 @@ import com.kedua.litera.data.remote.ApiClient;
 import com.kedua.litera.databinding.FragmentMyUploadsBinding;
 import com.kedua.litera.model.ApiResponse;
 import com.kedua.litera.model.Book;
+import com.kedua.litera.model.PaginatedData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -64,24 +65,27 @@ public class MyUploadsFragment extends Fragment {
     private void loadMyUploads() {
         binding.progressBar.setVisibility(View.VISIBLE);
 
-        ApiClient.getApiService(requireContext()).getMyUploads().enqueue(new Callback<ApiResponse<List<Book>>>() {
+        ApiClient.getApiService(requireContext()).getMyUploads().enqueue(new Callback<ApiResponse<PaginatedData<Book>>>() {
             @Override
-            public void onResponse(Call<ApiResponse<List<Book>>> call, Response<ApiResponse<List<Book>>> response) {
+            public void onResponse(Call<ApiResponse<PaginatedData<Book>>> call, Response<ApiResponse<PaginatedData<Book>>> response) {
                 if (binding == null) return;
                 binding.progressBar.setVisibility(View.GONE);
 
                 if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
-                    uploadList.clear();
-                    uploadList.addAll(response.body().getData());
-                    adapter.submitList(new ArrayList<>(uploadList));
-                    binding.tvEmpty.setVisibility(uploadList.isEmpty() ? View.VISIBLE : View.GONE);
-                } else {
-                    loadDemoUploads();
+                    List<Book> books = response.body().getData().getData();
+                    if (books != null && !books.isEmpty()) {
+                        uploadList.clear();
+                        uploadList.addAll(books);
+                        adapter.submitList(new ArrayList<>(uploadList));
+                        binding.tvEmpty.setVisibility(View.GONE);
+                        return;
+                    }
                 }
+                loadDemoUploads();
             }
 
             @Override
-            public void onFailure(Call<ApiResponse<List<Book>>> call, Throwable t) {
+            public void onFailure(Call<ApiResponse<PaginatedData<Book>>> call, Throwable t) {
                 if (binding == null) return;
                 binding.progressBar.setVisibility(View.GONE);
                 loadDemoUploads();

@@ -18,10 +18,10 @@ public class Book {
     @SerializedName("synopsis")
     private String synopsis;
 
-    @SerializedName("cover_url")
+    @SerializedName(value = "cover_url", alternate = {"cover_image_url", "cover_path"})
     private String coverUrl;
 
-    @SerializedName("file_url")
+    @SerializedName(value = "file_url", alternate = {"download_url"})
     private String fileUrl;
 
     @SerializedName("file_type")
@@ -30,7 +30,7 @@ public class Book {
     @SerializedName("status")
     private String status; // "PENDING", "APPROVED", "REJECTED"
 
-    @SerializedName("rejection_reason")
+    @SerializedName(value = "rejection_reason", alternate = {"rejection_note"})
     private String rejectionReason;
 
     @SerializedName("uploader_id")
@@ -39,10 +39,10 @@ public class Book {
     @SerializedName("uploader_name")
     private String uploaderName;
 
-    @SerializedName("rating_average")
+    @SerializedName(value = "rating_average", alternate = {"average_rating"})
     private float ratingAverage;
 
-    @SerializedName("review_count")
+    @SerializedName(value = "review_count", alternate = {"reviews_count"})
     private int reviewCount;
 
     // Local / Offline Tracker State

@@ -22,6 +22,7 @@ import com.kedua.litera.data.storage.InternalFileManager;
 import com.kedua.litera.databinding.FragmentHomeBinding;
 import com.kedua.litera.model.ApiResponse;
 import com.kedua.litera.model.Book;
+import com.kedua.litera.model.PaginatedData;
 import com.kedua.litera.ui.detail.BookDetailActivity;
 import com.kedua.litera.ui.main.MainActivity;
 import com.kedua.litera.ui.reader.ReaderActivity;
@@ -106,24 +107,27 @@ public class HomeFragment extends Fragment implements BookAdapter.OnBookActionLi
 
         binding.progressBar.setVisibility(View.VISIBLE);
 
-        ApiClient.getApiService(requireContext()).getBooks(null, null).enqueue(new Callback<ApiResponse<List<Book>>>() {
+        ApiClient.getApiService(requireContext()).getBooks(null, null).enqueue(new Callback<ApiResponse<PaginatedData<Book>>>() {
             @Override
-            public void onResponse(Call<ApiResponse<List<Book>>> call, Response<ApiResponse<List<Book>>> response) {
+            public void onResponse(Call<ApiResponse<PaginatedData<Book>>> call, Response<ApiResponse<PaginatedData<Book>>> response) {
                 if (binding == null) return;
                 binding.progressBar.setVisibility(View.GONE);
 
                 if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
-                    allBooksList.clear();
-                    allBooksList.addAll(response.body().getData());
-                    cacheBooksToRoom(allBooksList);
-                    filterBooks();
-                } else {
-                    loadFromRoomCache();
+                    List<Book> books = response.body().getData().getData();
+                    if (books != null && !books.isEmpty()) {
+                        allBooksList.clear();
+                        allBooksList.addAll(books);
+                        cacheBooksToRoom(allBooksList);
+                        filterBooks();
+                        return;
+                    }
                 }
+                loadFromRoomCache();
             }
 
             @Override
-            public void onFailure(Call<ApiResponse<List<Book>>> call, Throwable t) {
+            public void onFailure(Call<ApiResponse<PaginatedData<Book>>> call, Throwable t) {
                 if (binding == null) return;
                 binding.progressBar.setVisibility(View.GONE);
                 loadFromRoomCache();

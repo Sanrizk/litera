@@ -21,6 +21,7 @@ import com.kedua.litera.databinding.DialogRejectReasonBinding;
 import com.kedua.litera.databinding.FragmentAdminDashboardBinding;
 import com.kedua.litera.model.ApiResponse;
 import com.kedua.litera.model.Book;
+import com.kedua.litera.model.PaginatedData;
 import com.kedua.litera.model.User;
 
 import com.kedua.litera.model.VotingSession;
@@ -113,24 +114,27 @@ public class AdminDashboardFragment extends Fragment implements
     private void loadModerationQueue() {
         binding.progressBar.setVisibility(View.VISIBLE);
 
-        ApiClient.getApiService(requireContext()).getPendingModerationBooks().enqueue(new Callback<ApiResponse<List<Book>>>() {
+        ApiClient.getApiService(requireContext()).getPendingModerationBooks().enqueue(new Callback<ApiResponse<PaginatedData<Book>>>() {
             @Override
-            public void onResponse(Call<ApiResponse<List<Book>>> call, Response<ApiResponse<List<Book>>> response) {
+            public void onResponse(Call<ApiResponse<PaginatedData<Book>>> call, Response<ApiResponse<PaginatedData<Book>>> response) {
                 if (binding == null) return;
                 binding.progressBar.setVisibility(View.GONE);
 
                 if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
-                    pendingBooks.clear();
-                    pendingBooks.addAll(response.body().getData());
-                    moderationAdapter.submitList(new ArrayList<>(pendingBooks));
-                    binding.tvEmpty.setVisibility(pendingBooks.isEmpty() ? View.VISIBLE : View.GONE);
-                } else {
-                    loadDemoModerationQueue();
+                    List<Book> books = response.body().getData().getData();
+                    if (books != null) {
+                        pendingBooks.clear();
+                        pendingBooks.addAll(books);
+                        moderationAdapter.submitList(new ArrayList<>(pendingBooks));
+                        binding.tvEmpty.setVisibility(pendingBooks.isEmpty() ? View.VISIBLE : View.GONE);
+                        return;
+                    }
                 }
+                loadDemoModerationQueue();
             }
 
             @Override
-            public void onFailure(Call<ApiResponse<List<Book>>> call, Throwable t) {
+            public void onFailure(Call<ApiResponse<PaginatedData<Book>>> call, Throwable t) {
                 if (binding == null) return;
                 binding.progressBar.setVisibility(View.GONE);
                 loadDemoModerationQueue();
