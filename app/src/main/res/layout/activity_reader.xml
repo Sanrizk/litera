@@ -55,6 +55,7 @@
                     android:id="@+id/ivPdfPage"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:minHeight="400dp"
                     android:adjustViewBounds="true"
                     android:scaleType="fitCenter"
                     android:contentDescription="@string/app_name"

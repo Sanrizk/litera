@@ -1,11 +1,13 @@
 package com.kedua.litera.ui.reader;
 
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.pdf.PdfRenderer;
 import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
 import android.view.View;
-import android.widget.Toast;
+import android.webkit.WebSettings;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -43,6 +45,7 @@ public class ReaderActivity extends AppCompatActivity {
     private String fileType;
     private int currentPage = 1;
     private int totalPages = 100;
+    private boolean isRedownloading = false;
 
     // PDF Native Renderer
     private PdfRenderer pdfRenderer;
@@ -76,6 +79,17 @@ public class ReaderActivity extends AppCompatActivity {
 
         binding.tvBookTitle.setText(bookTitle);
         binding.tvFormatBadge.setText("FORMAT: " + fileType.toUpperCase());
+
+        // Configure WebView Settings for EPUB Rendering
+        WebSettings webSettings = binding.webViewEpub.getSettings();
+        webSettings.setJavaScriptEnabled(true);
+        webSettings.setAllowFileAccess(true);
+        webSettings.setDomStorageEnabled(true);
+        webSettings.setLoadWithOverviewMode(true);
+        webSettings.setUseWideViewPort(true);
+        webSettings.setBuiltInZoomControls(true);
+        webSettings.setDisplayZoomControls(false);
+        webSettings.setDefaultTextEncodingName("utf-8");
 
         binding.btnPrev.setOnClickListener(v -> {
             if (currentPage > 1) {
@@ -150,11 +164,33 @@ public class ReaderActivity extends AppCompatActivity {
         });
     }
 
+    private boolean isZipOrEpubFile(File file) {
+        try (FileInputStream fis = new FileInputStream(file)) {
+            byte[] header = new byte[2];
+            int read = fis.read(header);
+            return read == 2 && header[0] == 'P' && header[1] == 'K';
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private boolean isPdfFile(File file) {
+        try (FileInputStream fis = new FileInputStream(file)) {
+            byte[] header = new byte[4];
+            int read = fis.read(header);
+            return read == 4 && header[0] == '%' && header[1] == 'P' && header[2] == 'D' && header[3] == 'F';
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private void loadAndRenderLocalFile(File file) {
-        if ("epub".equalsIgnoreCase(fileType)) {
+        if (isZipOrEpubFile(file) || "epub".equalsIgnoreCase(fileType)) {
             parseEpubAndRender(file);
-        } else {
+        } else if (isPdfFile(file) || "pdf".equalsIgnoreCase(fileType)) {
             openPdfAndRender(file);
+        } else {
+            readPlainTextAndRender(file);
         }
     }
 
@@ -168,19 +204,37 @@ public class ReaderActivity extends AppCompatActivity {
             renderCurrentPage();
         } catch (Exception e) {
             e.printStackTrace();
-            try (FileInputStream fis = new FileInputStream(file)) {
-                byte[] bytes = new byte[(int) Math.min(file.length(), 4096)];
-                int read = fis.read(bytes);
-                if (read > 0) {
-                    String content = new String(bytes, 0, read, StandardCharsets.UTF_8);
-                    if (!content.isEmpty()) {
-                        renderFallbackText("Konten Dokumen (" + file.getName() + "):\n\n" + content);
-                        return;
-                    }
-                }
-            } catch (Exception ignored) {}
-            renderFallbackText("Format file PDF tidak valid atau dalam proses pengunduhan.");
+            if (!isRedownloading && NetworkUtils.isInternetAvailable(this)) {
+                isRedownloading = true;
+                file.delete();
+                downloadAndRenderFile("book_" + bookId + "." + fileType);
+                return;
+            }
+
+            if (isZipOrEpubFile(file)) {
+                parseEpubAndRender(file);
+            } else {
+                readPlainTextAndRender(file);
+            }
         }
+    }
+
+    private String extractBodyContent(String rawHtml) {
+        if (rawHtml == null) return "";
+        try {
+            int bodyStart = rawHtml.toLowerCase().indexOf("<body");
+            if (bodyStart != -1) {
+                int contentStart = rawHtml.indexOf(">", bodyStart) + 1;
+                int bodyEnd = rawHtml.toLowerCase().indexOf("</body>", contentStart);
+                if (contentStart > 0 && bodyEnd > contentStart) {
+                    return rawHtml.substring(contentStart, bodyEnd);
+                }
+            }
+        } catch (Exception ignored) {}
+
+        return rawHtml.replaceAll("<\\?xml[^>]*\\?>", "")
+                      .replaceAll("<!DOCTYPE[^>]*>", "")
+                      .trim();
     }
 
     private void parseEpubAndRender(File file) {
@@ -193,6 +247,12 @@ public class ReaderActivity extends AppCompatActivity {
                 while (entries.hasMoreElements()) {
                     ZipEntry entry = entries.nextElement();
                     String name = entry.getName().toLowerCase();
+
+                    // Skip navigation/TOC/cover metadata files that don't contain chapter body text
+                    if (name.contains("toc") || name.contains("nav") || name.contains("cover") || name.contains("title")) {
+                        continue;
+                    }
+
                     if (name.endsWith(".html") || name.endsWith(".xhtml") || name.endsWith(".htm")) {
                         InputStream is = zipFile.getInputStream(entry);
                         ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -202,7 +262,12 @@ public class ReaderActivity extends AppCompatActivity {
                             baos.write(buffer, 0, read);
                         }
                         is.close();
-                        htmlList.add(baos.toString(StandardCharsets.UTF_8.name()));
+
+                        String rawHtml = baos.toString(StandardCharsets.UTF_8.name());
+                        String bodyHtml = extractBodyContent(rawHtml);
+                        if (!bodyHtml.trim().isEmpty()) {
+                            htmlList.add(bodyHtml);
+                        }
                     }
                 }
                 zipFile.close();
@@ -215,14 +280,46 @@ public class ReaderActivity extends AppCompatActivity {
                         updateSliderAndIndicator();
                         renderCurrentPage();
                     } else {
-                        renderFallbackText("Dokumen EPUB tidak berisi file HTML/XHTML yang dapat dibaca.");
+                        readPlainTextAndRender(file);
                     }
                 });
             } catch (Exception e) {
                 e.printStackTrace();
-                runOnUiThread(() -> renderFallbackText("Gagal membaca struktur file EPUB."));
+                runOnUiThread(() -> {
+                    if (!isRedownloading && NetworkUtils.isInternetAvailable(this)) {
+                        isRedownloading = true;
+                        file.delete();
+                        downloadAndRenderFile("book_" + bookId + "." + fileType);
+                    } else {
+                        readPlainTextAndRender(file);
+                    }
+                });
             }
         });
+    }
+
+    private void readPlainTextAndRender(File file) {
+        try (FileInputStream fis = new FileInputStream(file)) {
+            byte[] bytes = new byte[(int) Math.min(file.length(), 8192)];
+            int read = fis.read(bytes);
+            if (read > 0) {
+                boolean isPrintableText = true;
+                for (int i = 0; i < Math.min(read, 200); i++) {
+                    byte b = bytes[i];
+                    if (b < 9 || (b > 13 && b < 32 && b != 27)) {
+                        isPrintableText = false;
+                        break;
+                    }
+                }
+                if (isPrintableText) {
+                    String content = new String(bytes, 0, read, StandardCharsets.UTF_8);
+                    renderFallbackText("Teks Dokumen E-Book:\n\n" + content);
+                    return;
+                }
+            }
+        } catch (Exception ignored) {}
+
+        renderFallbackText("Dokumen e-book (" + bookTitle + ") sedang memuat atau dalam format biner.");
     }
 
     private void renderCurrentPage() {
@@ -230,8 +327,10 @@ public class ReaderActivity extends AppCompatActivity {
 
         if ("epub".equalsIgnoreCase(fileType) && !epubHtmlPages.isEmpty()) {
             int index = Math.min(Math.max(0, currentPage - 1), epubHtmlPages.size() - 1);
-            String html = epubHtmlPages.get(index);
-            binding.webViewEpub.loadDataWithBaseURL(null, html, "text/html", "utf-8", null);
+            String bodyHtml = epubHtmlPages.get(index);
+            String styledHtml = "<html><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><style>body { color: #212121 !important; background-color: #FAF8F5 !important; font-size: 16px; line-height: 1.7; padding: 16px; font-family: sans-serif; word-wrap: break-word; } img { max-width: 100% !important; height: auto !important; }</style></head><body>" + bodyHtml + "</body></html>";
+
+            binding.webViewEpub.loadDataWithBaseURL("file:///android_asset/", styledHtml, "text/html", "utf-8", null);
             binding.webViewEpub.setVisibility(View.VISIBLE);
             binding.scrollPdf.setVisibility(View.GONE);
             binding.scrollText.setVisibility(View.GONE);
@@ -244,12 +343,18 @@ public class ReaderActivity extends AppCompatActivity {
                 currentPdfPage = pdfRenderer.openPage(pageIndex);
 
                 int screenWidth = getResources().getDisplayMetrics().widthPixels;
-                int screenHeight = (int) (((float) currentPdfPage.getHeight() / currentPdfPage.getWidth()) * screenWidth);
+                int pageWidth = Math.max(1, currentPdfPage.getWidth());
+                int pageHeight = Math.max(1, currentPdfPage.getHeight());
+                int targetHeight = (int) (((float) pageHeight / pageWidth) * screenWidth);
 
-                Bitmap bitmap = Bitmap.createBitmap(screenWidth, Math.max(200, screenHeight), Bitmap.Config.ARGB_8888);
+                Bitmap bitmap = Bitmap.createBitmap(screenWidth, Math.max(400, targetHeight), Bitmap.Config.ARGB_8888);
+                Canvas canvas = new Canvas(bitmap);
+                canvas.drawColor(Color.WHITE); // Solid white paper background
+
                 currentPdfPage.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
 
                 binding.ivPdfPage.setImageBitmap(bitmap);
+                binding.ivPdfPage.setMinimumHeight(targetHeight);
                 binding.scrollPdf.setVisibility(View.VISIBLE);
                 binding.webViewEpub.setVisibility(View.GONE);
                 binding.scrollText.setVisibility(View.GONE);
@@ -289,7 +394,7 @@ public class ReaderActivity extends AppCompatActivity {
     }
 
     private void saveProgress() {
-        String status = (currentPage >= totalPages) ? "FINISHED" : "READING";
+        String status = (currentPage >= totalPages) ? "finished" : "reading";
 
         // Save to Room DB first (Offline-first)
         Executors.newSingleThreadExecutor().execute(() -> {
@@ -300,7 +405,24 @@ public class ReaderActivity extends AppCompatActivity {
         int percentage = totalPages > 0 ? Math.min(100, (int) (((float) currentPage / totalPages) * 100)) : 0;
 
         // Sync to remote API background (pass lowercase status for Laravel validation)
-        ApiClient.getApiService(this).syncReadingProgress(bookId, currentPage, percentage, status.toLowerCase())
+        ApiClient.getApiService(this).syncReadingProgress(bookId, currentPage, percentage, status)
+                .enqueue(new Callback<ApiResponse<Void>>() {
+                    @Override
+                    public void onResponse(Call<ApiResponse<Void>> call, Response<ApiResponse<Void>> response) {
+                        if (!response.isSuccessful() && response.code() == 422) {
+                            // Retry with uppercase status if backend validation requires uppercase "READING"
+                            retrySyncWithUppercaseStatus(percentage);
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<ApiResponse<Void>> call, Throwable t) {}
+                });
+    }
+
+    private void retrySyncWithUppercaseStatus(int percentage) {
+        String upperStatus = (currentPage >= totalPages) ? "FINISHED" : "READING";
+        ApiClient.getApiService(this).syncReadingProgress(bookId, currentPage, percentage, upperStatus)
                 .enqueue(new Callback<ApiResponse<Void>>() {
                     @Override
                     public void onResponse(Call<ApiResponse<Void>> call, Response<ApiResponse<Void>> response) {}
