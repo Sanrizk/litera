@@ -20,59 +20,111 @@
         app:title="@string/reader_title"
         app:titleTextColor="@color/white" />
 
-    <!-- E-Book Reading Content View Simulator -->
-    <ScrollView
+    <!-- Loading Indicator -->
+    <ProgressBar
+        android:id="@+id/progressBarLoading"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginTop="24dp"
+        android:indeterminateTint="@color/brand_red"
+        android:visibility="gone" />
+
+    <!-- E-Book Reading Content Container -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:padding="20dp"
-        android:fillViewport="true">
+        android:layout_weight="1">
 
-        <LinearLayout
+        <!-- 1. Native PDF Page Renderer View -->
+        <ScrollView
+            android:id="@+id/scrollPdf"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:visibility="gone">
 
-            <TextView
-                android:id="@+id/tvBookTitle"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/text_primary"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                tools:text="Judul Buku E-Book" />
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="8dp">
 
-            <TextView
-                android:id="@+id/tvFormatBadge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:background="@color/brand_green"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="2dp"
-                android:textColor="@color/white"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                tools:text="FORMAT: PDF" />
+                <ImageView
+                    android:id="@+id/ivPdfPage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:adjustViewBounds="true"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="@string/app_name"
+                    tools:src="@drawable/ic_launcher_background" />
 
-            <View
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- 2. EPUB Document WebView -->
+        <WebView
+            android:id="@+id/webViewEpub"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <!-- 3. Text / Fallback ScrollView -->
+        <ScrollView
+            android:id="@+id/scrollText"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="20dp"
+            android:fillViewport="true">
+
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginVertical="16dp"
-                android:background="@color/divider_color" />
-
-            <!-- Page Content Body -->
-            <TextView
-                android:id="@+id/tvPageContent"
-                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:lineSpacingExtra="6dp"
-                android:textColor="@color/text_primary"
-                android:textSize="16sp"
-                tools:text="Ini adalah isi teks konten e-book pada halaman ini. Anda dapat membaca dengan nyaman dengan pengaturan font dan pencahayaan yang bersih.\n\nDalam bab ini, kita mempelajari dasar-dasar pengembangan aplikasi Android dengan arsitektur modern." />
+                android:orientation="vertical">
 
-        </LinearLayout>
-    </ScrollView>
+                <TextView
+                    android:id="@+id/tvBookTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    tools:text="Judul Buku E-Book" />
+
+                <TextView
+                    android:id="@+id/tvFormatBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@color/brand_green"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="2dp"
+                    android:textColor="@color/white"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    tools:text="FORMAT: PDF" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="16dp"
+                    android:background="@color/divider_color" />
+
+                <!-- Page Content Body -->
+                <TextView
+                    android:id="@+id/tvPageContent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:lineSpacingExtra="6dp"
+                    android:textColor="@color/text_primary"
+                    android:textSize="16sp"
+                    tools:text="Halaman E-Book..." />
+
+            </LinearLayout>
+        </ScrollView>
+
+    </FrameLayout>
 
     <!-- Bottom Page Control Bar -->
     <com.google.android.material.card.MaterialCardView

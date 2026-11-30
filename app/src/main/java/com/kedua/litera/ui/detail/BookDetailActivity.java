@@ -15,7 +15,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.kedua.litera.R;
 import com.kedua.litera.adapter.ReviewAdapter;
 import com.kedua.litera.data.local.AppDatabase;
-
 import com.kedua.litera.data.local.EncryptedSharedPrefManager;
 import com.kedua.litera.data.remote.ApiClient;
 import com.kedua.litera.data.storage.InternalFileManager;
@@ -27,14 +26,13 @@ import com.kedua.litera.model.Review;
 import com.kedua.litera.model.User;
 import com.kedua.litera.ui.reader.ReaderActivity;
 
-import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Executors;
 
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -125,18 +123,37 @@ public class BookDetailActivity extends AppCompatActivity implements ReviewAdapt
     }
 
     private void performDownload() {
-        String fileName = "book_" + bookId + "." + currentBook.getFileType();
-        String sampleContent = "Content of " + currentBook.getTitle() + " stored locally.";
-        InputStream is = new ByteArrayInputStream(sampleContent.getBytes(StandardCharsets.UTF_8));
+        if (!com.kedua.litera.util.NetworkUtils.isInternetAvailable(this)) {
+            com.kedua.litera.util.NetworkDialogHelper.showNoInternetDialog(this, null);
+            return;
+        }
 
-        Executors.newSingleThreadExecutor().execute(() -> {
-            InternalFileManager.saveEbookFile(this, fileName, is);
-            AppDatabase.getInstance(this).bookDao().updateDownloadState(bookId, fileName);
+        Toast.makeText(this, "Mengunduh file e-book dari server...", Toast.LENGTH_SHORT).show();
 
-            runOnUiThread(() -> {
-                Toast.makeText(this, "File e-book berhasil disimpan di Internal Storage!", Toast.LENGTH_SHORT).show();
-                checkLocalDownloadStatus();
-            });
+        ApiClient.getApiService(this).downloadBookFile(bookId).enqueue(new Callback<ResponseBody>() {
+            @Override
+            public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    Executors.newSingleThreadExecutor().execute(() -> {
+                        String fileName = "book_" + bookId + "." + (currentBook.getFileType() != null ? currentBook.getFileType() : "pdf");
+                        InputStream inputStream = response.body().byteStream();
+                        InternalFileManager.saveEbookFile(BookDetailActivity.this, fileName, inputStream);
+                        AppDatabase.getInstance(BookDetailActivity.this).bookDao().updateDownloadState(bookId, fileName);
+
+                        runOnUiThread(() -> {
+                            Toast.makeText(BookDetailActivity.this, "File E-Book asli berhasil diunduh ke Internal Storage!", Toast.LENGTH_LONG).show();
+                            checkLocalDownloadStatus();
+                        });
+                    });
+                } else {
+                    Toast.makeText(BookDetailActivity.this, "Gagal mengunduh file e-book (Kode: " + response.code() + ")", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<ResponseBody> call, Throwable t) {
+                Toast.makeText(BookDetailActivity.this, "Gagal terhubung ke server untuk mengunduh e-book.", Toast.LENGTH_SHORT).show();
+            }
         });
     }
 

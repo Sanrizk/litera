@@ -18,10 +18,10 @@ public class Book {
     @SerializedName("synopsis")
     private String synopsis;
 
-    @SerializedName(value = "cover_url", alternate = {"cover_image_url", "cover_path"})
+    @SerializedName(value = "cover_url", alternate = {"cover_image_url", "cover_path", "cover"})
     private String coverUrl;
 
-    @SerializedName(value = "file_url", alternate = {"download_url"})
+    @SerializedName(value = "file_url", alternate = {"download_url", "file_path"})
     private String fileUrl;
 
     @SerializedName("file_type")
@@ -69,13 +69,39 @@ public class Book {
     public String getSynopsis() { return synopsis; }
     public void setSynopsis(String synopsis) { this.synopsis = synopsis; }
 
-    public String getCoverUrl() { return coverUrl; }
+    public String getCoverUrl() {
+        if (coverUrl != null && !coverUrl.isEmpty()) {
+            return coverUrl.replace("http://localhost:8000", "http://192.168.100.50:8000")
+                           .replace("http://127.0.0.1:8000", "http://192.168.100.50:8000")
+                           .replace("http://localhost", "http://192.168.100.50:8000")
+                           .replace("http://127.0.0.1", "http://192.168.100.50:8000");
+        }
+        return coverUrl;
+    }
     public void setCoverUrl(String coverUrl) { this.coverUrl = coverUrl; }
 
-    public String getFileUrl() { return fileUrl; }
+    public String getFileUrl() {
+        if (fileUrl != null && !fileUrl.isEmpty()) {
+            return fileUrl.replace("http://localhost:8000", "http://192.168.100.50:8000")
+                          .replace("http://127.0.0.1:8000", "http://192.168.100.50:8000")
+                          .replace("http://localhost", "http://192.168.100.50:8000")
+                          .replace("http://127.0.0.1", "http://192.168.100.50:8000");
+        }
+        return fileUrl;
+    }
     public void setFileUrl(String fileUrl) { this.fileUrl = fileUrl; }
 
-    public String getFileType() { return fileType; }
+    public String getFileType() {
+        if (fileType != null && !fileType.isEmpty()) {
+            return fileType;
+        }
+        if (fileUrl != null) {
+            String lower = fileUrl.toLowerCase();
+            if (lower.endsWith(".epub") || lower.contains(".epub")) return "epub";
+            if (lower.endsWith(".pdf") || lower.contains(".pdf")) return "pdf";
+        }
+        return "pdf";
+    }
     public void setFileType(String fileType) { this.fileType = fileType; }
 
     public String getStatus() { return status; }

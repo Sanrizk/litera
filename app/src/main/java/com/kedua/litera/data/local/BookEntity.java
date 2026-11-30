@@ -97,10 +97,26 @@ public class BookEntity {
     public String getSynopsis() { return synopsis; }
     public void setSynopsis(String synopsis) { this.synopsis = synopsis; }
 
-    public String getCoverUrl() { return coverUrl; }
+    public String getCoverUrl() {
+        if (coverUrl != null && !coverUrl.isEmpty()) {
+            return coverUrl.replace("http://localhost:8000", "http://192.168.100.50:8000")
+                           .replace("http://127.0.0.1:8000", "http://192.168.100.50:8000")
+                           .replace("http://localhost", "http://192.168.100.50:8000")
+                           .replace("http://127.0.0.1", "http://192.168.100.50:8000");
+        }
+        return coverUrl;
+    }
     public void setCoverUrl(String coverUrl) { this.coverUrl = coverUrl; }
 
-    public String getFileUrl() { return fileUrl; }
+    public String getFileUrl() {
+        if (fileUrl != null && !fileUrl.isEmpty()) {
+            return fileUrl.replace("http://localhost:8000", "http://192.168.100.50:8000")
+                          .replace("http://127.0.0.1:8000", "http://192.168.100.50:8000")
+                          .replace("http://localhost", "http://192.168.100.50:8000")
+                          .replace("http://127.0.0.1", "http://192.168.100.50:8000");
+        }
+        return fileUrl;
+    }
     public void setFileUrl(String fileUrl) { this.fileUrl = fileUrl; }
 
     public String getFileType() { return fileType; }
