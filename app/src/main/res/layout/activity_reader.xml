@@ -51,6 +51,17 @@
                 android:orientation="vertical"
                 android:padding="8dp">
 
+                <TextView
+                    android:id="@+id/tvPdfHeader"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:padding="6dp"
+                    android:textColor="@color/brand_red"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    tools:text="Halaman 1 — Litera E-Book" />
+
                 <ImageView
                     android:id="@+id/ivPdfPage"
                     android:layout_width="match_parent"

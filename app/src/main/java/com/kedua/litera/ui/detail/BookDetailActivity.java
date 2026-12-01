@@ -110,11 +110,16 @@ public class BookDetailActivity extends AppCompatActivity implements ReviewAdapt
     }
 
     private void checkLocalDownloadStatus() {
-        String fileName = "book_" + bookId + "." + currentBook.getFileType();
-        boolean downloaded = InternalFileManager.isEbookDownloaded(this, fileName);
-        if (downloaded) {
+        String pdfFileName = "book_" + bookId + ".pdf";
+        String epubFileName = "book_" + bookId + ".epub";
+
+        boolean downloadedPdf = InternalFileManager.isEbookDownloaded(this, pdfFileName);
+        boolean downloadedEpub = InternalFileManager.isEbookDownloaded(this, epubFileName);
+
+        if (downloadedPdf || downloadedEpub) {
+            String fileTypeStr = downloadedEpub ? "EPUB" : "PDF";
             binding.tvDownloadStatus.setVisibility(View.VISIBLE);
-            binding.tvDownloadStatus.setText("Status: Tersedia di Ruang Penyimpanan Lokal");
+            binding.tvDownloadStatus.setText("Status: Tersedia di Ruang Penyimpanan Lokal (" + fileTypeStr + ")");
             binding.btnDownload.setText("Unduh Ulang");
         } else {
             binding.tvDownloadStatus.setVisibility(View.GONE);
@@ -134,14 +139,29 @@ public class BookDetailActivity extends AppCompatActivity implements ReviewAdapt
             @Override
             public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
                 if (response.isSuccessful() && response.body() != null) {
+                    String contentType = response.headers().get("Content-Type");
+                    String contentDisposition = response.headers().get("Content-Disposition");
+
+                    String extension = "pdf";
+                    if ((contentType != null && contentType.toLowerCase().contains("epub")) ||
+                        (contentDisposition != null && contentDisposition.toLowerCase().contains(".epub")) ||
+                        (currentBook != null && "epub".equalsIgnoreCase(currentBook.getFileType()))) {
+                        extension = "epub";
+                    }
+
+                    final String finalExtension = extension;
+                    if (currentBook != null) {
+                        currentBook.setFileType(finalExtension);
+                    }
+
                     Executors.newSingleThreadExecutor().execute(() -> {
-                        String fileName = "book_" + bookId + "." + (currentBook.getFileType() != null ? currentBook.getFileType() : "pdf");
+                        String fileName = "book_" + bookId + "." + finalExtension;
                         InputStream inputStream = response.body().byteStream();
                         InternalFileManager.saveEbookFile(BookDetailActivity.this, fileName, inputStream);
                         AppDatabase.getInstance(BookDetailActivity.this).bookDao().updateDownloadState(bookId, fileName);
 
                         runOnUiThread(() -> {
-                            Toast.makeText(BookDetailActivity.this, "File E-Book asli berhasil diunduh ke Internal Storage!", Toast.LENGTH_LONG).show();
+                            Toast.makeText(BookDetailActivity.this, "File E-Book asli (." + finalExtension.toUpperCase() + ") berhasil diunduh ke Internal Storage!", Toast.LENGTH_LONG).show();
                             checkLocalDownloadStatus();
                         });
                     });

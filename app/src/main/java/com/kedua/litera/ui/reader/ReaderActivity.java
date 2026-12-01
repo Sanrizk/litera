@@ -84,6 +84,9 @@ public class ReaderActivity extends AppCompatActivity {
         WebSettings webSettings = binding.webViewEpub.getSettings();
         webSettings.setJavaScriptEnabled(true);
         webSettings.setAllowFileAccess(true);
+        webSettings.setAllowContentAccess(true);
+        webSettings.setAllowFileAccessFromFileURLs(true);
+        webSettings.setAllowUniversalAccessFromFileURLs(true);
         webSettings.setDomStorageEnabled(true);
         webSettings.setLoadWithOverviewMode(true);
         webSettings.setUseWideViewPort(true);
@@ -129,17 +132,30 @@ public class ReaderActivity extends AppCompatActivity {
         }
     }
 
-    private void downloadAndRenderFile(String fileName) {
+    private void downloadAndRenderFile(String requestedFileName) {
         binding.progressBarLoading.setVisibility(View.VISIBLE);
 
         ApiClient.getApiService(this).downloadBookFile(bookId).enqueue(new Callback<ResponseBody>() {
             @Override
             public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
                 if (response.isSuccessful() && response.body() != null) {
+                    String contentType = response.headers().get("Content-Type");
+                    String contentDisposition = response.headers().get("Content-Disposition");
+
+                    String extension = "pdf";
+                    if ((contentType != null && contentType.toLowerCase().contains("epub")) ||
+                        (contentDisposition != null && contentDisposition.toLowerCase().contains(".epub")) ||
+                        "epub".equalsIgnoreCase(fileType)) {
+                        extension = "epub";
+                    }
+
+                    fileType = extension;
+                    String actualFileName = "book_" + bookId + "." + extension;
+
                     Executors.newSingleThreadExecutor().execute(() -> {
                         InputStream inputStream = response.body().byteStream();
-                        File savedFile = InternalFileManager.saveEbookFile(ReaderActivity.this, fileName, inputStream);
-                        AppDatabase.getInstance(ReaderActivity.this).bookDao().updateDownloadState(bookId, fileName);
+                        File savedFile = InternalFileManager.saveEbookFile(ReaderActivity.this, actualFileName, inputStream);
+                        AppDatabase.getInstance(ReaderActivity.this).bookDao().updateDownloadState(bookId, actualFileName);
 
                         runOnUiThread(() -> {
                             binding.progressBarLoading.setVisibility(View.GONE);
@@ -219,58 +235,10 @@ public class ReaderActivity extends AppCompatActivity {
         }
     }
 
-    private String extractBodyContent(String rawHtml) {
-        if (rawHtml == null) return "";
-        try {
-            int bodyStart = rawHtml.toLowerCase().indexOf("<body");
-            if (bodyStart != -1) {
-                int contentStart = rawHtml.indexOf(">", bodyStart) + 1;
-                int bodyEnd = rawHtml.toLowerCase().indexOf("</body>", contentStart);
-                if (contentStart > 0 && bodyEnd > contentStart) {
-                    return rawHtml.substring(contentStart, bodyEnd);
-                }
-            }
-        } catch (Exception ignored) {}
-
-        return rawHtml.replaceAll("<\\?xml[^>]*\\?>", "")
-                      .replaceAll("<!DOCTYPE[^>]*>", "")
-                      .trim();
-    }
-
     private void parseEpubAndRender(File file) {
         Executors.newSingleThreadExecutor().execute(() -> {
             try {
-                ZipFile zipFile = new ZipFile(file);
-                Enumeration<? extends ZipEntry> entries = zipFile.entries();
-                List<String> htmlList = new ArrayList<>();
-
-                while (entries.hasMoreElements()) {
-                    ZipEntry entry = entries.nextElement();
-                    String name = entry.getName().toLowerCase();
-
-                    // Skip navigation/TOC/cover metadata files that don't contain chapter body text
-                    if (name.contains("toc") || name.contains("nav") || name.contains("cover") || name.contains("title")) {
-                        continue;
-                    }
-
-                    if (name.endsWith(".html") || name.endsWith(".xhtml") || name.endsWith(".htm")) {
-                        InputStream is = zipFile.getInputStream(entry);
-                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                        byte[] buffer = new byte[4096];
-                        int read;
-                        while ((read = is.read(buffer)) != -1) {
-                            baos.write(buffer, 0, read);
-                        }
-                        is.close();
-
-                        String rawHtml = baos.toString(StandardCharsets.UTF_8.name());
-                        String bodyHtml = extractBodyContent(rawHtml);
-                        if (!bodyHtml.trim().isEmpty()) {
-                            htmlList.add(bodyHtml);
-                        }
-                    }
-                }
-                zipFile.close();
+                List<String> htmlList = com.kedua.litera.util.EpubSpineParser.parseOrderedChapters(file);
 
                 runOnUiThread(() -> {
                     if (!htmlList.isEmpty()) {
@@ -328,9 +296,9 @@ public class ReaderActivity extends AppCompatActivity {
         if ("epub".equalsIgnoreCase(fileType) && !epubHtmlPages.isEmpty()) {
             int index = Math.min(Math.max(0, currentPage - 1), epubHtmlPages.size() - 1);
             String bodyHtml = epubHtmlPages.get(index);
-            String styledHtml = "<html><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><style>body { color: #212121 !important; background-color: #FAF8F5 !important; font-size: 16px; line-height: 1.7; padding: 16px; font-family: sans-serif; word-wrap: break-word; } img { max-width: 100% !important; height: auto !important; }</style></head><body>" + bodyHtml + "</body></html>";
+            String styledHtml = "<html><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><style>body { color: #212121 !important; background-color: #FAF8F5 !important; font-size: 16px; line-height: 1.7; padding: 16px; font-family: sans-serif; word-wrap: break-word; } img { max-width: 100% !important; height: auto !important; }</style></head><body><div style='color:#D90000; font-weight:bold; font-size:14px; margin-bottom:12px; text-align:center;'>— " + bookTitle + " (Bab " + (index + 1) + " dari " + totalPages + ") —</div>" + bodyHtml + "</body></html>";
 
-            binding.webViewEpub.loadDataWithBaseURL("file:///android_asset/", styledHtml, "text/html", "utf-8", null);
+            binding.webViewEpub.loadDataWithBaseURL("about:blank", styledHtml, "text/html", "utf-8", null);
             binding.webViewEpub.setVisibility(View.VISIBLE);
             binding.scrollPdf.setVisibility(View.GONE);
             binding.scrollText.setVisibility(View.GONE);
@@ -341,6 +309,8 @@ public class ReaderActivity extends AppCompatActivity {
                     currentPdfPage.close();
                 }
                 currentPdfPage = pdfRenderer.openPage(pageIndex);
+
+                binding.tvPdfHeader.setText("— " + bookTitle + " (Halaman " + (pageIndex + 1) + " dari " + totalPages + ") —");
 
                 int screenWidth = getResources().getDisplayMetrics().widthPixels;
                 int pageWidth = Math.max(1, currentPdfPage.getWidth());
