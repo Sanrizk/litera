@@ -43,6 +43,13 @@ public interface ApiService {
     @GET("auth/me")
     Call<ApiResponse<User>> getCurrentUserProfile();
 
+    @FormUrlEncoded
+    @PUT("profile")
+    Call<ApiResponse<User>> updateProfile(
+            @Field("name") String name,
+            @Field("email") String email
+    );
+
     // 2. Books & Catalog (BookController)
     @GET("books")
     Call<ApiResponse<PaginatedData<Book>>> getBooks(
