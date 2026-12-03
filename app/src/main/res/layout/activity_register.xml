@@ -7,7 +7,7 @@
     android:orientation="vertical"
     android:background="@color/surface_light">
 
-    <!-- Top Blank Color Hat Header (Topi Header tanpa teks) -->
+    <!-- Top Blank Color Hat Header -->
     <View
         android:id="@+id/topHatHeader"
         android:layout_width="match_parent"
@@ -109,40 +109,6 @@
                             android:textColor="@color/text_primary"
                             android:textColorHint="@color/text_secondary" />
                     </com.google.android.material.textfield.TextInputLayout>
-
-                    <!-- Role Selector Radio Group -->
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:text="@string/role"
-                        android:textColor="@color/text_primary"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-
-                    <RadioGroup
-                        android:id="@+id/rgRole"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:orientation="horizontal">
-
-                        <RadioButton
-                            android:id="@+id/rbReader"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:checked="true"
-                            android:text="@string/role_reader"
-                            android:textColor="@color/text_primary" />
-
-                        <RadioButton
-                            android:id="@+id/rbContributor"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="16dp"
-                            android:text="@string/role_contributor"
-                            android:textColor="@color/text_primary" />
-                    </RadioGroup>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnRegister"

@@ -118,12 +118,16 @@ public interface ApiService {
             @Field("is_suspended") boolean isSuspended
     );
 
+    @GET("admin/eligible-candidates")
+    Call<ApiResponse<List<User>>> getEligibleCandidates();
+
     @FormUrlEncoded
     @POST("admin/voting-sessions")
     Call<ApiResponse<VotingSession>> createVotingSession(
             @Field("title") String title,
             @Field("description") String description,
             @Field("candidate_name") String candidateName,
+            @Field("candidate_user_id") long candidateUserId,
             @Field("deadline") String deadline
     );
 

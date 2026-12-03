@@ -19,7 +19,7 @@
 
     <!-- Main Navigation -->
     <string name="nav_home">Katalog</string>
-    <string name="nav_library">Rak Buku</string>
+    <string name="nav_library">Bacaanku</string>
     <string name="nav_voting">Voting Admin</string>
     <string name="nav_uploads">Unggahan Saya</string>
     <string name="nav_admin">Moderasi</string>

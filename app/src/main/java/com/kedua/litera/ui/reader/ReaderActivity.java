@@ -296,7 +296,7 @@ public class ReaderActivity extends AppCompatActivity {
         if ("epub".equalsIgnoreCase(fileType) && !epubHtmlPages.isEmpty()) {
             int index = Math.min(Math.max(0, currentPage - 1), epubHtmlPages.size() - 1);
             String bodyHtml = epubHtmlPages.get(index);
-            String styledHtml = "<html><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><style>body { color: #212121 !important; background-color: #FAF8F5 !important; font-size: 16px; line-height: 1.7; padding: 16px; font-family: sans-serif; word-wrap: break-word; } img { max-width: 100% !important; height: auto !important; }</style></head><body><div style='color:#D90000; font-weight:bold; font-size:14px; margin-bottom:12px; text-align:center;'>— " + bookTitle + " (Bab " + (index + 1) + " dari " + totalPages + ") —</div>" + bodyHtml + "</body></html>";
+            String styledHtml = "<html><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><style>body { color: #212121 !important; background-color: #FAF8F5 !important; font-size: 16px; line-height: 1.7; padding: 16px; font-family: sans-serif; word-wrap: break-word; } img { max-width: 100% !important; height: auto !important; }</style></head><body><div style='color:#D90000; font-weight:bold; font-size:14px; margin-bottom:12px; text-align:center;'>— " + bookTitle + " - Halaman " + currentPage + " —</div>" + bodyHtml + "</body></html>";
 
             binding.webViewEpub.loadDataWithBaseURL("about:blank", styledHtml, "text/html", "utf-8", null);
             binding.webViewEpub.setVisibility(View.VISIBLE);
@@ -310,7 +310,7 @@ public class ReaderActivity extends AppCompatActivity {
                 }
                 currentPdfPage = pdfRenderer.openPage(pageIndex);
 
-                binding.tvPdfHeader.setText("— " + bookTitle + " (Halaman " + (pageIndex + 1) + " dari " + totalPages + ") —");
+                binding.tvPdfHeader.setText("— " + bookTitle + " - Halaman " + (pageIndex + 1) + " —");
 
                 int screenWidth = getResources().getDisplayMetrics().widthPixels;
                 int pageWidth = Math.max(1, currentPdfPage.getWidth());

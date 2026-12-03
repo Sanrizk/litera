@@ -72,8 +72,7 @@ public class VotingAdapter extends ListAdapter<VotingSession, VotingAdapter.Voti
             binding.tvDeadline.setText(context.getString(R.string.deadline_format, session.getDeadline() != null ? session.getDeadline() : "-"));
 
             if (session.isHasVoted()) {
-                binding.rgVote.setVisibility(View.GONE);
-                binding.btnSubmitVote.setVisibility(View.GONE);
+                binding.layoutVoteButtons.setVisibility(View.GONE);
                 binding.layoutRecap.setVisibility(View.VISIBLE);
 
                 int percentage = session.getApprovalPercentage();
@@ -82,15 +81,19 @@ public class VotingAdapter extends ListAdapter<VotingSession, VotingAdapter.Voti
                         percentage, session.getCandidateVotes(), session.getTotalVotes()));
                 binding.progressRecap.setProgress(percentage);
             } else {
-                binding.rgVote.setVisibility(View.VISIBLE);
-                binding.btnSubmitVote.setVisibility(View.VISIBLE);
+                binding.layoutVoteButtons.setVisibility(View.VISIBLE);
                 binding.layoutRecap.setVisibility(View.GONE);
 
-                binding.btnSubmitVote.setOnClickListener(v -> {
-                    String chosenVote = binding.rbYes.isChecked() ? "YES" : (binding.rbNo.isChecked() ? "NO" : null);
-                    if (chosenVote != null && listener != null) {
-                        listener.onSubmitVote(session, chosenVote);
-                    }
+                binding.btnVoteNo.setOnClickListener(v -> {
+                    if (listener != null) listener.onSubmitVote(session, "NO");
+                });
+
+                binding.btnVoteNeutral.setOnClickListener(v -> {
+                    if (listener != null) listener.onSubmitVote(session, "NEUTRAL");
+                });
+
+                binding.btnVoteYes.setOnClickListener(v -> {
+                    if (listener != null) listener.onSubmitVote(session, "YES");
                 });
             }
         }

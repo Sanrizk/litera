@@ -39,7 +39,7 @@ public class RegisterActivity extends AppCompatActivity {
         String name = binding.etName.getText() != null ? binding.etName.getText().toString().trim() : "";
         String email = binding.etEmail.getText() != null ? binding.etEmail.getText().toString().trim() : "";
         String password = binding.etPassword.getText() != null ? binding.etPassword.getText().toString().trim() : "";
-        String role = binding.rbContributor.isChecked() ? "CONTRIBUTOR" : "READER";
+        String role = "reader";
 
         if (name.isEmpty()) {
             binding.tilName.setError("Nama tidak boleh kosong");

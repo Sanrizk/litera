@@ -57,8 +57,6 @@ public class LibraryFragment extends Fragment implements LibraryBookAdapter.OnLi
                 selectedStatus = "READING";
             } else if (checkedId == binding.chipFinished.getId()) {
                 selectedStatus = "FINISHED";
-            } else if (checkedId == binding.chipOnHold.getId()) {
-                selectedStatus = "ON_HOLD";
             }
             observeLibraryData();
         });

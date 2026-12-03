@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -297,26 +298,59 @@ public class AdminDashboardFragment extends Fragment implements
                 });
     }
 
+    private final List<User> eligibleCandidates = new ArrayList<>();
+
     private void showCreateVotingDialog() {
         DialogCreateVotingBinding dialogBinding = DialogCreateVotingBinding.inflate(LayoutInflater.from(requireContext()));
         AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setView(dialogBinding.getRoot())
                 .create();
 
+        final long[] selectedCandidateId = {0};
+        List<String> candidateNames = new ArrayList<>();
+
+        ApiClient.getApiService(requireContext()).getEligibleCandidates().enqueue(new Callback<ApiResponse<List<User>>>() {
+            @Override
+            public void onResponse(Call<ApiResponse<List<User>>> call, Response<ApiResponse<List<User>>> response) {
+                if (dialogBinding == null) return;
+                if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
+                    eligibleCandidates.clear();
+                    eligibleCandidates.addAll(response.body().getData());
+                } else {
+                    loadDemoEligibleCandidates();
+                }
+                populateCandidateDropdown(dialogBinding, candidateNames);
+            }
+
+            @Override
+            public void onFailure(Call<ApiResponse<List<User>>> call, Throwable t) {
+                loadDemoEligibleCandidates();
+                populateCandidateDropdown(dialogBinding, candidateNames);
+            }
+        });
+
+        dialogBinding.actCandidateName.setOnItemClickListener((parent, view, position, id) -> {
+            if (position >= 0 && position < eligibleCandidates.size()) {
+                selectedCandidateId[0] = eligibleCandidates.get(position).getId();
+            }
+        });
+
         dialogBinding.btnSubmitCreateVoting.setOnClickListener(v -> {
             String title = dialogBinding.etTitle.getText() != null ? dialogBinding.etTitle.getText().toString().trim() : "";
-            String candidate = dialogBinding.etCandidateName.getText() != null ? dialogBinding.etCandidateName.getText().toString().trim() : "";
+            String candidateName = dialogBinding.actCandidateName.getText() != null ? dialogBinding.actCandidateName.getText().toString().trim() : "";
             String desc = dialogBinding.etDescription.getText() != null ? dialogBinding.etDescription.getText().toString().trim() : "";
             String deadline = dialogBinding.etDeadline.getText() != null ? dialogBinding.etDeadline.getText().toString().trim() : "";
 
-            if (title.isEmpty() || candidate.isEmpty() || deadline.isEmpty()) {
+            if (title.isEmpty() || candidateName.isEmpty() || deadline.isEmpty()) {
                 Toast.makeText(requireContext(), "Harap lengkapi data sesi voting!", Toast.LENGTH_SHORT).show();
                 return;
             }
 
             dialog.dismiss();
 
-            ApiClient.getApiService(requireContext()).createVotingSession(title, desc, candidate, deadline)
+            long candidateId = selectedCandidateId[0] > 0 ? selectedCandidateId[0] : 10;
+
+            ApiClient.getApiService(requireContext()).createVotingSession(title, desc, candidateName, candidateId, deadline)
                     .enqueue(new Callback<ApiResponse<VotingSession>>() {
                         @Override
                         public void onResponse(Call<ApiResponse<VotingSession>> call, Response<ApiResponse<VotingSession>> response) {
@@ -331,6 +365,23 @@ public class AdminDashboardFragment extends Fragment implements
         });
 
         dialog.show();
+    }
+
+    private void loadDemoEligibleCandidates() {
+        if (!eligibleCandidates.isEmpty()) return;
+        eligibleCandidates.add(new User(10, "Ahmad Dahlan (Kontributor Senior)", "ahmad@litera.id", "CONTRIBUTOR", false));
+        eligibleCandidates.add(new User(11, "Budi Rahardjo (Member)", "budi@litera.id", "READER", false));
+        eligibleCandidates.add(new User(12, "Siti Aminah (Kontributor)", "siti@litera.id", "CONTRIBUTOR", false));
+    }
+
+    private void populateCandidateDropdown(DialogCreateVotingBinding dialogBinding, List<String> candidateNames) {
+        if (getContext() == null) return;
+        candidateNames.clear();
+        for (User user : eligibleCandidates) {
+            candidateNames.add(user.getName());
+        }
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, candidateNames);
+        dialogBinding.actCandidateName.setAdapter(adapter);
     }
 
     @Override

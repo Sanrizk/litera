@@ -53,40 +53,64 @@
             android:textSize="11sp"
             tools:text="Batas waktu: 30 November 2026" />
 
-        <!-- Radio Group Voting Form -->
-        <RadioGroup
-            android:id="@+id/rgVote"
+        <!-- 3 Direct Action Buttons: Tidak Setuju | Netral | Setuju -->
+        <LinearLayout
+            android:id="@+id/layoutVoteButtons"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="12dp"
             android:orientation="horizontal">
 
-            <RadioButton
-                android:id="@+id/rbYes"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Setuju (Dukung)"
-                android:textColor="@color/brand_green"
-                android:textSize="12sp" />
-
-            <RadioButton
-                android:id="@+id/rbNo"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnVoteNo"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="2dp"
                 android:text="Tidak Setuju"
+                android:textAllCaps="false"
                 android:textColor="@color/brand_red"
-                android:textSize="12sp" />
-        </RadioGroup>
+                android:textSize="11sp"
+                app:strokeColor="@color/brand_red"
+                app:strokeWidth="1dp" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSubmitVote"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:backgroundTint="@color/brand_red"
-            android:text="@string/submit_vote"
-            android:textAllCaps="false" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnVoteNeutral"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="2dp"
+                android:text="Netral"
+                android:textAllCaps="false"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp"
+                app:strokeColor="@color/divider_color"
+                app:strokeWidth="1dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnVoteYes"
+                style="@style/Widget.MaterialComponents.Button"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="2dp"
+                android:backgroundTint="@color/brand_green"
+                android:text="Setuju"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="11sp" />
+
+        </LinearLayout>
 
         <!-- Recap Section (Visible when voted) -->
         <LinearLayout

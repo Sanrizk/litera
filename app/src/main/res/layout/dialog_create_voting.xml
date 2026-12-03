@@ -34,21 +34,22 @@
             android:textColorHint="@color/text_secondary" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <!-- Candidate Selection Exposed Dropdown Menu -->
     <com.google.android.material.textfield.TextInputLayout
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:hint="Nama Kandidat Admin"
+        android:hint="Pilih Kandidat Admin (Member Non-Admin)"
         app:hintTextColor="@color/brand_red"
         app:boxStrokeColor="@color/brand_red">
 
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etCandidateName"
+        <AutoCompleteTextView
+            android:id="@+id/actCandidateName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Ahmad Dahlan"
-            android:inputType="textPersonName"
+            android:hint="Pilih dari daftar anggota..."
+            android:inputType="none"
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_secondary" />
     </com.google.android.material.textfield.TextInputLayout>

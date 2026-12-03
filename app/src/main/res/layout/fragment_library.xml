@@ -7,7 +7,7 @@
     android:orientation="vertical"
     android:background="@color/surface_light">
 
-    <!-- Tab Filter Chips for Bookshelf -->
+    <!-- Tab Filter Chips for Bacaanku -->
     <com.google.android.material.chip.ChipGroup
         android:id="@+id/chipGroupShelf"
         android:layout_width="match_parent"
@@ -37,16 +37,6 @@
             app:chipBackgroundColor="@color/chip_background_selector"
             app:chipStrokeColor="@color/chip_stroke_selector" />
 
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chipOnHold"
-            style="@style/Widget.MaterialComponents.Chip.Choice"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/shelf_on_hold"
-            android:textColor="@color/chip_text_selector"
-            app:chipBackgroundColor="@color/chip_background_selector"
-            app:chipStrokeColor="@color/chip_stroke_selector" />
-
     </com.google.android.material.chip.ChipGroup>
 
     <!-- Books List -->
@@ -67,7 +57,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:text="Belum ada buku di rak ini."
+            android:text="Belum ada buku di daftar ini."
             android:textColor="@color/text_secondary"
             android:textSize="14sp"
             android:visibility="gone" />
