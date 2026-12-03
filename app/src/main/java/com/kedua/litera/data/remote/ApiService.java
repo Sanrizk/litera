@@ -50,6 +50,9 @@ public interface ApiService {
             @Query("category") String category
     );
 
+    @GET("books/categories")
+    Call<ApiResponse<List<String>>> getCategories();
+
     @GET("books/{id}")
     Call<ApiResponse<Book>> getBookDetail(@Path("id") long id);
 

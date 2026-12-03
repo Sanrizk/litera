@@ -14,6 +14,8 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 
+import com.google.android.material.chip.Chip;
+import com.kedua.litera.R;
 import com.kedua.litera.adapter.BookAdapter;
 import com.kedua.litera.data.local.AppDatabase;
 import com.kedua.litera.data.local.BookEntity;
@@ -24,9 +26,7 @@ import com.kedua.litera.model.ApiResponse;
 import com.kedua.litera.model.Book;
 import com.kedua.litera.model.PaginatedData;
 import com.kedua.litera.ui.detail.BookDetailActivity;
-import com.kedua.litera.ui.main.MainActivity;
 import com.kedua.litera.ui.reader.ReaderActivity;
-import com.kedua.litera.util.NetworkDialogHelper;
 import com.kedua.litera.util.NetworkUtils;
 
 import java.io.ByteArrayInputStream;
@@ -62,6 +62,7 @@ public class HomeFragment extends Fragment implements BookAdapter.OnBookActionLi
         setupRecyclerView();
         setupSearchAndFilter();
         loadBooksData();
+        loadCategoriesData();
     }
 
     private void setupRecyclerView() {
@@ -84,19 +85,119 @@ public class HomeFragment extends Fragment implements BookAdapter.OnBookActionLi
             @Override
             public void afterTextChanged(Editable s) {}
         });
+    }
 
-        binding.chipGroupCategory.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) return;
-            int checkedId = checkedIds.get(0);
-            if (checkedId == binding.chipAll.getId()) selectedCategory = "Semua";
-            else if (checkedId == binding.chipFiction.getId()) selectedCategory = "Fiksi";
-            else if (checkedId == binding.chipNonFiction.getId()) selectedCategory = "Non-Fiksi";
-            else if (checkedId == binding.chipScience.getId()) selectedCategory = "Sains";
-            else if (checkedId == binding.chipTech.getId()) selectedCategory = "Teknologi";
-            else if (checkedId == binding.chipHistory.getId()) selectedCategory = "Sejarah";
+    private boolean isCategoriesLoadedFromApi = false;
 
+    private void loadCategoriesData() {
+        if (!NetworkUtils.isInternetAvailable(requireContext())) {
+            populateDynamicCategoryChips(extractDistinctCategories(allBooksList));
+            return;
+        }
+
+        // Fetch distinct categories from API: GET /api/v1/books/categories
+        ApiClient.getApiService(requireContext()).getCategories().enqueue(new Callback<ApiResponse<List<String>>>() {
+            @Override
+            public void onResponse(Call<ApiResponse<List<String>>> call, Response<ApiResponse<List<String>>> response) {
+                if (binding == null || getContext() == null) return;
+                if (response.isSuccessful() && response.body() != null && response.body().getData() != null && !response.body().getData().isEmpty()) {
+                    isCategoriesLoadedFromApi = true;
+                    populateDynamicCategoryChips(response.body().getData());
+                } else if (!isCategoriesLoadedFromApi) {
+                    populateDynamicCategoryChips(extractDistinctCategories(allBooksList));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<ApiResponse<List<String>>> call, Throwable t) {
+                if (binding == null || getContext() == null) return;
+                if (!isCategoriesLoadedFromApi) {
+                    populateDynamicCategoryChips(extractDistinctCategories(allBooksList));
+                }
+            }
+        });
+    }
+
+    private void populateDynamicCategoryChips(List<String> categories) {
+        if (getContext() == null || binding == null) return;
+        binding.chipGroupCategory.removeAllViews();
+
+        // 1. Add "Semua" default chip
+        Chip chipAll = createChip("Semua", "Semua".equalsIgnoreCase(selectedCategory));
+        binding.chipGroupCategory.addView(chipAll);
+
+        // 2. Add distinct categories dynamically
+        for (String cat : categories) {
+            if (cat != null && !cat.trim().isEmpty() && !"Semua".equalsIgnoreCase(cat.trim())) {
+                String cleanCat = cat.trim();
+                Chip chip = createChip(cleanCat, cleanCat.equalsIgnoreCase(selectedCategory));
+                binding.chipGroupCategory.addView(chip);
+            }
+        }
+    }
+
+    private Chip createChip(String text, boolean isChecked) {
+        Chip chip = new Chip(requireContext(), null, com.google.android.material.R.style.Widget_MaterialComponents_Chip_Choice);
+        chip.setText(text);
+        chip.setCheckable(true);
+        chip.setChecked(isChecked);
+        chip.setCheckedIconVisible(false);
+        chip.setTextColor(getResources().getColorStateList(R.color.chip_text_selector, requireContext().getTheme()));
+        chip.setChipBackgroundColor(getResources().getColorStateList(R.color.chip_background_selector, requireContext().getTheme()));
+        chip.setChipStrokeColor(getResources().getColorStateList(R.color.chip_stroke_selector, requireContext().getTheme()));
+
+        chip.setOnClickListener(v -> {
+            selectedCategory = text;
             filterBooks();
         });
+
+        return chip;
+    }
+
+    private String resolveBookCategory(Book b) {
+        if (b.getCategory() != null && !b.getCategory().trim().isEmpty()) {
+            return b.getCategory().trim();
+        }
+        String title = b.getTitle() != null ? b.getTitle().toLowerCase() : "";
+        String synopsis = b.getSynopsis() != null ? b.getSynopsis().toLowerCase() : "";
+
+        if (title.contains("architecture") || title.contains("backend") || title.contains("java") || title.contains("produk") || title.contains("strategi") || synopsis.contains("software") || synopsis.contains("api") || synopsis.contains("teknologi")) {
+            return "Teknologi";
+        }
+        if (title.contains("senja") || title.contains("pelabuhan") || title.contains("pride") || title.contains("prejudice") || title.contains("puisi") || synopsis.contains("novel") || synopsis.contains("romance") || synopsis.contains("puisi")) {
+            return "Fiksi";
+        }
+        if (title.contains("kosmos") || title.contains("hitam") || title.contains("astro") || synopsis.contains("alam semesta") || synopsis.contains("sains")) {
+            return "Sains";
+        }
+        if (title.contains("nusantara") || title.contains("abad") || title.contains("perintis") || synopsis.contains("sejarah")) {
+            return "Sejarah";
+        }
+        if (title.contains("fokus") || title.contains("kebiasaan") || synopsis.contains("produktif") || synopsis.contains("rutinitas")) {
+            return "Pengembangan Diri";
+        }
+        if (title.contains("zaitun") || title.contains("dialog") || synopsis.contains("etika") || synopsis.contains("kehidupan")) {
+            return "Filsafat";
+        }
+        return "Fiksi";
+    }
+
+    private List<String> extractDistinctCategories(List<Book> books) {
+        List<String> distinct = new ArrayList<>();
+        for (Book b : books) {
+            String cat = resolveBookCategory(b);
+            boolean exists = false;
+            for (String existing : distinct) {
+                if (existing.equalsIgnoreCase(cat)) {
+                    exists = true;
+                    break;
+                }
+            }
+            if (!exists) {
+                distinct.add(cat);
+            }
+        }
+        return distinct;
     }
 
     private void loadBooksData() {
@@ -119,6 +220,9 @@ public class HomeFragment extends Fragment implements BookAdapter.OnBookActionLi
                         allBooksList.clear();
                         allBooksList.addAll(books);
                         cacheBooksToRoom(allBooksList);
+                        if (!isCategoriesLoadedFromApi) {
+                            populateDynamicCategoryChips(extractDistinctCategories(allBooksList));
+                        }
                         filterBooks();
                         return;
                     }
@@ -142,9 +246,11 @@ public class HomeFragment extends Fragment implements BookAdapter.OnBookActionLi
                 for (BookEntity entity : entities) {
                     allBooksList.add(entity.toModel());
                 }
+                if (!isCategoriesLoadedFromApi) {
+                    populateDynamicCategoryChips(extractDistinctCategories(allBooksList));
+                }
                 filterBooks();
             } else {
-                // Populate initial demo books if database is empty
                 populateDemoBooks();
             }
         });
@@ -197,6 +303,7 @@ public class HomeFragment extends Fragment implements BookAdapter.OnBookActionLi
         allBooksList.add(b3);
 
         cacheBooksToRoom(allBooksList);
+        populateDynamicCategoryChips(extractDistinctCategories(allBooksList));
         filterBooks();
     }
 
@@ -213,8 +320,9 @@ public class HomeFragment extends Fragment implements BookAdapter.OnBookActionLi
     private void filterBooks() {
         List<Book> filtered = new ArrayList<>();
         for (Book b : allBooksList) {
+            String bookCat = resolveBookCategory(b);
             boolean matchesCategory = selectedCategory.equalsIgnoreCase("Semua") ||
-                    b.getCategory() != null && b.getCategory().equalsIgnoreCase(selectedCategory);
+                    bookCat.equalsIgnoreCase(selectedCategory);
 
             boolean matchesSearch = currentSearchQuery.isEmpty() ||
                     (b.getTitle() != null && b.getTitle().toLowerCase().contains(currentSearchQuery.toLowerCase())) ||

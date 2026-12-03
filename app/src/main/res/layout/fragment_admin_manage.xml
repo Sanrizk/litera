@@ -35,6 +35,7 @@
                     android:checked="true"
                     android:text="Moderasi Buku"
                     android:textColor="@color/chip_text_selector"
+                    app:checkedIconVisible="false"
                     app:chipBackgroundColor="@color/chip_background_selector"
                     app:chipStrokeColor="@color/chip_stroke_selector" />
 
@@ -45,6 +46,7 @@
                     android:layout_height="wrap_content"
                     android:text="Voting Polling"
                     android:textColor="@color/chip_text_selector"
+                    app:checkedIconVisible="false"
                     app:chipBackgroundColor="@color/chip_background_selector"
                     app:chipStrokeColor="@color/chip_stroke_selector" />
 
@@ -55,6 +57,7 @@
                     android:layout_height="wrap_content"
                     android:text="Unggahan Saya"
                     android:textColor="@color/chip_text_selector"
+                    app:checkedIconVisible="false"
                     app:chipBackgroundColor="@color/chip_background_selector"
                     app:chipStrokeColor="@color/chip_stroke_selector" />
 
@@ -65,6 +68,7 @@
                     android:layout_height="wrap_content"
                     android:text="Anggota Komunitas"
                     android:textColor="@color/chip_text_selector"
+                    app:checkedIconVisible="false"
                     app:chipBackgroundColor="@color/chip_background_selector"
                     app:chipStrokeColor="@color/chip_stroke_selector" />
 
