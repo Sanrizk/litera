@@ -7,6 +7,8 @@
     <color name="brand_green">#8DB355</color>
     <color name="brand_green_dark">#6B8E3D</color>
     <color name="brand_green_light">#F1F8E9</color>
+    <color name="brand_amber">#E65100</color>
+    <color name="brand_amber_stroke">#FF9800</color>
 
     <!-- Surfaces & Neutrals -->
     <color name="black">#FF000000</color>

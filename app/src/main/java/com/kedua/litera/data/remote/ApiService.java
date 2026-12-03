@@ -103,6 +103,19 @@ public interface ApiService {
             @Part MultipartBody.Part coverImage
     );
 
+    @FormUrlEncoded
+    @PUT("contributor/books/{id}")
+    Call<ApiResponse<Book>> updateMyBook(
+            @Path("id") long id,
+            @Field("title") String title,
+            @Field("author") String author,
+            @Field("category") String category,
+            @Field("synopsis") String synopsis
+    );
+
+    @DELETE("contributor/books/{id}")
+    Call<ApiResponse<Void>> deleteMyBook(@Path("id") long id);
+
     // 6. Admin (AdminController)
     @GET("admin/books/pending")
     Call<ApiResponse<PaginatedData<Book>>> getPendingModerationBooks();

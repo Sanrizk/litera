@@ -13,35 +13,33 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         android:padding="12dp">
 
-        <ImageView
-            android:id="@+id/ivCover"
-            android:layout_width="65dp"
-            android:layout_height="90dp"
-            android:scaleType="centerCrop"
-            android:contentDescription="@string/app_name"
-            tools:src="@drawable/ic_launcher_background" />
-
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/ivCover"
+                android:layout_width="65dp"
+                android:layout_height="90dp"
+                android:scaleType="centerCrop"
+                android:contentDescription="@string/app_name"
+                tools:src="@drawable/ic_launcher_background" />
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/tvTitle"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:textColor="@color/text_primary"
@@ -50,50 +48,91 @@
                     tools:text="Judul E-Book Saya" />
 
                 <TextView
-                    android:id="@+id/tvStatusBadge"
-                    android:layout_width="wrap_content"
+                    android:id="@+id/tvAuthor"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@color/status_pending"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="2dp"
-                    android:textColor="@color/white"
-                    android:textSize="10sp"
-                    android:textStyle="bold"
-                    tools:text="PENDING" />
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                    tools:text="Penulis: Saya Sendiri" />
+
+                <TextView
+                    android:id="@+id/tvCategory"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/brand_green"
+                    android:textSize="11sp"
+                    tools:text="Kategori: Sains" />
+
+                <TextView
+                    android:id="@+id/tvRejectionReason"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="@color/brand_red_light"
+                    android:padding="6dp"
+                    android:textColor="@color/brand_red"
+                    android:textSize="11sp"
+                    android:visibility="gone"
+                    tools:text="Alasan Penolakan: Format file pdf tidak lengkap."
+                    tools:visibility="visible" />
+
             </LinearLayout>
+        </LinearLayout>
 
-            <TextView
-                android:id="@+id/tvAuthor"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp"
-                tools:text="Penulis: Saya Sendiri" />
+        <!-- Action Buttons: Edit & Delete -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/tvCategory"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textColor="@color/brand_green"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEdit"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="4dp"
+                android:text="Edit Buku"
+                android:textAllCaps="false"
+                android:textColor="@color/brand_amber"
                 android:textSize="11sp"
-                tools:text="Kategori: Sains" />
+                app:icon="@android:drawable/ic_menu_edit"
+                app:iconGravity="textStart"
+                app:iconPadding="4dp"
+                app:iconSize="14dp"
+                app:iconTint="@color/brand_amber"
+                app:strokeColor="@color/brand_amber_stroke"
+                app:strokeWidth="1dp" />
 
-            <TextView
-                android:id="@+id/tvRejectionReason"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:background="@color/brand_red_light"
-                android:padding="6dp"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDelete"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="4dp"
+                android:text="Hapus Buku"
+                android:textAllCaps="false"
                 android:textColor="@color/brand_red"
                 android:textSize="11sp"
-                android:visibility="gone"
-                tools:text="Alasan Penolakan: Format file pdf tidak lengkap."
-                tools:visibility="visible" />
+                app:icon="@android:drawable/ic_menu_delete"
+                app:iconGravity="textStart"
+                app:iconPadding="4dp"
+                app:iconSize="14dp"
+                app:iconTint="@color/brand_red"
+                app:strokeColor="@color/brand_red"
+                app:strokeWidth="1dp" />
 
         </LinearLayout>
+
     </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>

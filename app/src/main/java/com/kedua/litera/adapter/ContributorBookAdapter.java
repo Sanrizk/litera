@@ -17,8 +17,16 @@ import com.kedua.litera.model.Book;
 
 public class ContributorBookAdapter extends ListAdapter<Book, ContributorBookAdapter.ContributorViewHolder> {
 
-    public ContributorBookAdapter() {
+    public interface OnContributorBookActionListener {
+        void onEditBook(Book book);
+        void onDeleteBook(Book book);
+    }
+
+    private final OnContributorBookActionListener listener;
+
+    public ContributorBookAdapter(OnContributorBookActionListener listener) {
         super(DIFF_CALLBACK);
+        this.listener = listener;
     }
 
     private static final DiffUtil.ItemCallback<Book> DIFF_CALLBACK = new DiffUtil.ItemCallback<Book>() {
@@ -29,7 +37,8 @@ public class ContributorBookAdapter extends ListAdapter<Book, ContributorBookAda
 
         @Override
         public boolean areContentsTheSame(@NonNull Book oldItem, @NonNull Book newItem) {
-            return String.valueOf(oldItem.getStatus()).equals(String.valueOf(newItem.getStatus()));
+            return String.valueOf(oldItem.getTitle()).equals(String.valueOf(newItem.getTitle())) &&
+                    String.valueOf(oldItem.getCategory()).equals(String.valueOf(newItem.getCategory()));
         }
     };
 
@@ -60,24 +69,10 @@ public class ContributorBookAdapter extends ListAdapter<Book, ContributorBookAda
             binding.tvAuthor.setText(book.getAuthor());
             binding.tvCategory.setText(book.getCategory());
 
-            String status = book.getStatus() != null ? book.getStatus() : "PENDING";
-            if ("APPROVED".equalsIgnoreCase(status)) {
-                binding.tvStatusBadge.setText(R.string.status_approved);
-                binding.tvStatusBadge.setBackgroundColor(context.getColor(R.color.status_approved));
-                binding.tvRejectionReason.setVisibility(View.GONE);
-            } else if ("REJECTED".equalsIgnoreCase(status)) {
-                binding.tvStatusBadge.setText(R.string.status_rejected);
-                binding.tvStatusBadge.setBackgroundColor(context.getColor(R.color.status_rejected));
-
-                if (book.getRejectionReason() != null && !book.getRejectionReason().isEmpty()) {
-                    binding.tvRejectionReason.setText(context.getString(R.string.rejection_reason, book.getRejectionReason()));
-                    binding.tvRejectionReason.setVisibility(View.VISIBLE);
-                } else {
-                    binding.tvRejectionReason.setVisibility(View.GONE);
-                }
+            if ("REJECTED".equalsIgnoreCase(book.getStatus()) && book.getRejectionReason() != null && !book.getRejectionReason().isEmpty()) {
+                binding.tvRejectionReason.setText(context.getString(R.string.rejection_reason, book.getRejectionReason()));
+                binding.tvRejectionReason.setVisibility(View.VISIBLE);
             } else {
-                binding.tvStatusBadge.setText(R.string.status_pending);
-                binding.tvStatusBadge.setBackgroundColor(context.getColor(R.color.status_pending));
                 binding.tvRejectionReason.setVisibility(View.GONE);
             }
 
@@ -86,6 +81,14 @@ public class ContributorBookAdapter extends ListAdapter<Book, ContributorBookAda
                     .placeholder(R.drawable.ic_launcher_background)
                     .error(R.drawable.ic_launcher_background)
                     .into(binding.ivCover);
+
+            binding.btnEdit.setOnClickListener(v -> {
+                if (listener != null) listener.onEditBook(book);
+            });
+
+            binding.btnDelete.setOnClickListener(v -> {
+                if (listener != null) listener.onDeleteBook(book);
+            });
         }
     }
 }
