@@ -55,45 +55,36 @@ public class AdminManageFragment extends Fragment {
     private void setupChipsAndPermissions() {
         boolean isAdmin = currentUser != null && currentUser.isAdmin();
 
-        // Adjust chip visibility based on role
         if (!isAdmin) {
-            binding.chipModeration.setVisibility(View.GONE);
             binding.chipMembers.setVisibility(View.GONE);
             binding.fabCreateVoting.setVisibility(View.GONE);
 
-            // Default select Uploads for Contributor
             binding.chipUploads.setChecked(true);
             loadChildFragment(new MyUploadsFragment());
         } else {
-            binding.chipModeration.setVisibility(View.VISIBLE);
             binding.chipMembers.setVisibility(View.VISIBLE);
             binding.fabCreateVoting.setVisibility(View.VISIBLE);
 
-            binding.fabCreateVoting.setOnClickListener(v -> {
-                showCreateVotingDialog();
-            });
+            binding.fabCreateVoting.setOnClickListener(v -> showCreateVotingDialog());
 
-            // Default select Moderation for Admin
-            binding.chipModeration.setChecked(true);
-            loadChildFragment(AdminDashboardFragment.newInstance(true));
+            // Default select Community Member Management for Admin
+            binding.chipMembers.setChecked(true);
+            loadChildFragment(AdminDashboardFragment.newInstance(false));
         }
 
         binding.chipGroupAdminManage.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (checkedIds.isEmpty()) return;
             int checkedId = checkedIds.get(0);
 
-            if (checkedId == binding.chipModeration.getId()) {
+            if (checkedId == binding.chipMembers.getId()) {
                 binding.fabCreateVoting.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
-                loadChildFragment(AdminDashboardFragment.newInstance(true));
+                loadChildFragment(AdminDashboardFragment.newInstance(false));
             } else if (checkedId == binding.chipVoting.getId()) {
                 binding.fabCreateVoting.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
                 loadChildFragment(new VotingFragment());
             } else if (checkedId == binding.chipUploads.getId()) {
                 binding.fabCreateVoting.setVisibility(View.GONE);
                 loadChildFragment(new MyUploadsFragment());
-            } else if (checkedId == binding.chipMembers.getId()) {
-                binding.fabCreateVoting.setVisibility(View.GONE);
-                loadChildFragment(AdminDashboardFragment.newInstance(false));
             }
         });
     }
@@ -109,29 +100,30 @@ public class AdminManageFragment extends Fragment {
         final long[] selectedCandidateId = {0};
         List<String> candidateNames = new ArrayList<>();
 
-        // Fetch non-admin members from backend database endpoint: GET /api/v1/admin/eligible-candidates
-        ApiClient.getApiService(requireContext()).getEligibleCandidates().enqueue(new Callback<ApiResponse<List<User>>>() {
+        // Fetch users list from GET /api/v1/admin/users
+        ApiClient.getApiService(requireContext()).getMembers().enqueue(new Callback<ApiResponse<List<User>>>() {
             @Override
             public void onResponse(Call<ApiResponse<List<User>>> call, Response<ApiResponse<List<User>>> response) {
                 if (!isAdded() || getContext() == null) return;
-                if (response.isSuccessful() && response.body() != null && response.body().getData() != null && !response.body().getData().isEmpty()) {
+                if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
                     eligibleCandidates.clear();
                     for (User user : response.body().getData()) {
-                        if (!user.isAdmin()) {
+                        if (!user.isAdmin()) { // Filter non-admin reader members
                             eligibleCandidates.add(user);
                         }
                     }
-                    populateCandidateDropdown(dialogBinding, candidateNames);
-                } else {
-                    // Fallback to GET /api/v1/admin/users if eligible-candidates endpoint is empty
-                    fetchMembersFallback(dialogBinding, candidateNames);
                 }
+                if (eligibleCandidates.isEmpty()) {
+                    loadDemoEligibleCandidates();
+                }
+                populateCandidateDropdown(dialogBinding, candidateNames);
             }
 
             @Override
             public void onFailure(Call<ApiResponse<List<User>>> call, Throwable t) {
                 if (!isAdded() || getContext() == null) return;
-                fetchMembersFallback(dialogBinding, candidateNames);
+                loadDemoEligibleCandidates();
+                populateCandidateDropdown(dialogBinding, candidateNames);
             }
         });
 
@@ -173,39 +165,11 @@ public class AdminManageFragment extends Fragment {
         dialog.show();
     }
 
-    private void fetchMembersFallback(DialogCreateVotingBinding dialogBinding, List<String> candidateNames) {
-        ApiClient.getApiService(requireContext()).getMembers().enqueue(new Callback<ApiResponse<List<User>>>() {
-            @Override
-            public void onResponse(Call<ApiResponse<List<User>>> call, Response<ApiResponse<List<User>>> response) {
-                if (!isAdded() || getContext() == null) return;
-                if (response.isSuccessful() && response.body() != null && response.body().getData() != null) {
-                    eligibleCandidates.clear();
-                    for (User user : response.body().getData()) {
-                        if (!user.isAdmin()) {
-                            eligibleCandidates.add(user);
-                        }
-                    }
-                }
-                if (eligibleCandidates.isEmpty()) {
-                    loadDemoEligibleCandidates();
-                }
-                populateCandidateDropdown(dialogBinding, candidateNames);
-            }
-
-            @Override
-            public void onFailure(Call<ApiResponse<List<User>>> call, Throwable t) {
-                if (!isAdded() || getContext() == null) return;
-                loadDemoEligibleCandidates();
-                populateCandidateDropdown(dialogBinding, candidateNames);
-            }
-        });
-    }
-
     private void loadDemoEligibleCandidates() {
         if (!eligibleCandidates.isEmpty()) return;
-        eligibleCandidates.add(new User(10, "Ahmad Dahlan (Reader/Member)", "ahmad@litera.id", "READER", false));
-        eligibleCandidates.add(new User(11, "Budi Rahardjo (Reader/Member)", "budi@litera.id", "READER", false));
-        eligibleCandidates.add(new User(12, "Siti Aminah (Reader/Member)", "siti@litera.id", "READER", false));
+        eligibleCandidates.add(new User(10, "Ahmad Dahlan", "ahmad@litera.id", "READER", false));
+        eligibleCandidates.add(new User(11, "Budi Rahardjo", "budi@litera.id", "READER", false));
+        eligibleCandidates.add(new User(12, "Siti Aminah", "siti@litera.id", "READER", false));
     }
 
     private void populateCandidateDropdown(DialogCreateVotingBinding dialogBinding, List<String> candidateNames) {
