@@ -71,10 +71,11 @@ public class Book {
 
     public String getCoverUrl() {
         if (coverUrl != null && !coverUrl.isEmpty()) {
-            return coverUrl.replace("http://localhost:8000", "http://192.168.100.50:8000")
-                           .replace("http://127.0.0.1:8000", "http://192.168.100.50:8000")
-                           .replace("http://localhost", "http://192.168.100.50:8000")
-                           .replace("http://127.0.0.1", "http://192.168.100.50:8000");
+            return coverUrl.replace("http://localhost:8000", "https://litera.sanrizk.online")
+                           .replace("http://127.0.0.1:8000", "https://litera.sanrizk.online")
+                           .replace("http://192.168.100.50:8000", "https://litera.sanrizk.online")
+                           .replace("http://localhost", "https://litera.sanrizk.online")
+                           .replace("http://127.0.0.1", "https://litera.sanrizk.online");
         }
         return coverUrl;
     }
@@ -82,10 +83,11 @@ public class Book {
 
     public String getFileUrl() {
         if (fileUrl != null && !fileUrl.isEmpty()) {
-            return fileUrl.replace("http://localhost:8000", "http://192.168.100.50:8000")
-                          .replace("http://127.0.0.1:8000", "http://192.168.100.50:8000")
-                          .replace("http://localhost", "http://192.168.100.50:8000")
-                          .replace("http://127.0.0.1", "http://192.168.100.50:8000");
+            return fileUrl.replace("http://localhost:8000", "https://litera.sanrizk.online")
+                          .replace("http://127.0.0.1:8000", "https://litera.sanrizk.online")
+                          .replace("http://192.168.100.50:8000", "https://litera.sanrizk.online")
+                          .replace("http://localhost", "https://litera.sanrizk.online")
+                          .replace("http://127.0.0.1", "https://litera.sanrizk.online");
         }
         return fileUrl;
     }
